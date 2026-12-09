@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://baguet.soilore.com/schemas/certificate-v1.json",
+  "title": "Baguet Cryptographic Audit Receipt (BGTR-AUDIT-1.0)",
+  "type": "object",
+  "required": [
+    "certificate_id",
+    "protocol",
+    "timestamp_utc",
+    "raw_bytes",
+    "compressed_bytes",
+    "raw_sha256",
+    "restored_sha256",
+    "bit_exact_verified",
+    "cryptographic_signature"
+  ],
+  "properties": {
+    "$schema": { "type": "string", "format": "uri" },
+    "certificate_id": { "type": "string" },
+    "protocol": { "type": "string" },
+    "timestamp_utc": { "type": "string" },
+    "source_file": { "type": "string" },
+    "raw_bytes": { "type": "integer", "minimum": 0 },
+    "compressed_bytes": { "type": "integer", "minimum": 0 },
+    "reduction_ratio": { "type": "string" },
+    "raw_sha256": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$" },
+    "restored_sha256": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$" },
+    "bit_exact_verified": { "type": "boolean" },
+    "cryptographic_signature": {
+      "type": "object",
+      "required": ["algorithm", "key_id", "signature_hex"],
+      "properties": {
+        "algorithm": { "type": "string" },
+        "key_id": { "type": "string" },
+        "signature_hex": { "type": "string", "pattern": "^[0-9a-fA-F]{128}$" }
+      }
+    }
+  },
+  "additionalProperties": true
+}

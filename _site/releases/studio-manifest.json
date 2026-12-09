@@ -1,0 +1,80 @@
+{
+  "artifacts": {
+    "darwin-arm64": {
+      "sha256": "1f2a4e171de121c96c5b2010532d1ef2c92433fe2316a9e88c30339018be8403",
+      "url": "https://github.com/soilore/baguet/releases/download/v1.0.18/baguet-1.0.18-py3-none-macosx_11_0_arm64.whl"
+    },
+    "linux-x86_64": {
+      "sha256": "ba1cbec30bc27bc8f695a4dff55d35119f9f48e12e80eb7c147cf09fb17d8a0e",
+      "url": "https://github.com/soilore/baguet/releases/download/v1.0.18/baguet-1.0.18-py3-none-manylinux_2_28_x86_64.whl"
+    },
+    "win-amd64": {
+      "sha256": "94b0c14c6e738fc7194922cb6dead92a4f7417963961a7861c55f63b59aa2767",
+      "url": "https://github.com/soilore/baguet/releases/download/v1.0.18/baguet-1.0.18-py3-none-win_amd64.whl"
+    }
+  },
+  "conda_spec": "conda install -c soilore baguet=1.0.18",
+  "download_url": "https://baguet.soilore.com",
+  "expires_at": 1828386115,
+  "installers": {
+    "linux": {
+      "fallback_url": "https://baguet.soilore.com/releases/baguet-studio-1.0.18-linux-installer.run",
+      "filename": "baguet-studio-1.0.18-linux-installer.run",
+      "sha256": "b9efada28f22013eab1eb1ece2a5866a0addcfb3daef293bb0c7f6819aefb028",
+      "size_bytes": 4016957,
+      "url": "https://github.com/soilore/baguet/releases/download/v1.0.18/baguet-studio-1.0.18-linux-installer.run"
+    },
+    "macos": {
+      "fallback_url": "https://baguet.soilore.com/releases/baguet-studio-1.0.18-macos-installer.dmg",
+      "filename": "baguet-studio-1.0.18-macos-installer.dmg",
+      "sha256": "17254ee4d0c31772208b2ddbdabaa475bce78ce10c579f6bca337ec7fc67dd17",
+      "size_bytes": 3817880,
+      "url": "https://github.com/soilore/baguet/releases/download/v1.0.18/baguet-studio-1.0.18-macos-installer.dmg"
+    },
+    "windows": {
+      "fallback_url": "https://baguet.soilore.com/releases/baguet-studio-1.0.18-windows-installer.cmd",
+      "filename": "baguet-studio-1.0.18-windows-installer.cmd",
+      "sha256": "f8e4515a19fc6d8377f5e7a3629944f319d0c0d468ed75532bf88079e990bc9f",
+      "size_bytes": 9919487,
+      "url": "https://github.com/soilore/baguet/releases/download/v1.0.18/baguet-studio-1.0.18-windows-installer.cmd"
+    }
+  },
+  "issued_at": 1796850115,
+  "key_id": "ed25519-soilore-official-2026",
+  "latest_sdk_version": "1.0.18",
+  "min_supported_sdk_version": "1.0",
+  "notifications": [
+    {
+      "action_url": "https://baguet.soilore.com/legal/guide.html",
+      "created_at": 1796850115,
+      "expires_at": 1828386115,
+      "id": "notif-1.0-welcome",
+      "message": {
+        "de": "Entdecken Sie bit-exakte Kompression, KI-Kernel-Benchmarks und Offline-Ed25519-Lizenzierung in den Hallen 01\u201305. \u00d6ffnen Sie das Benutzerhandbuch zum Einstieg.",
+        "en": "Explore bit-exact compression, AI kernel benchmarks, and offline Ed25519 licensing across Halls 01\u201305. Open the User Guide to get started.",
+        "es": "Explore compresi\u00f3n bit-exact, benchmarks de kernels de IA y licenciamiento offline Ed25519 en las Salas 01\u201305. Abra la Gu\u00eda de Uso para comenzar.",
+        "fr": "D\u00e9couvrez la compression bit-exacte, les benchmarks de noyaux IA et les licences hors ligne Ed25519 dans les Salles 01\u201305. Consultez le Guide d'utilisation pour d\u00e9marrer.",
+        "ja": "\u7b2c 01\u301c05 \u30db\u30fc\u30eb\u3067\u30d3\u30c3\u30c8\u5b8c\u5168\u4e00\u81f4\u5727\u7e2e\u3001AI \u30ab\u30fc\u30cd\u30eb\u30d9\u30f3\u30c1\u30de\u30fc\u30af\u3001\u30aa\u30d5\u30e9\u30a4\u30f3 Ed25519 \u30e9\u30a4\u30bb\u30f3\u30b9\u7ba1\u7406\u3092\u3054\u5229\u7528\u3044\u305f\u3060\u3051\u307e\u3059\u3002\u306f\u3058\u3081\u306b\u5229\u7528\u30ac\u30a4\u30c9\u3092\u3054\u78ba\u8a8d\u304f\u3060\u3055\u3044\u3002",
+        "pt": "Explore compress\u00e3o bit-exact, benchmarks de kernels de IA e licenciamento offline Ed25519 nas Salas 01\u201305. Acesse o Guia de Uso para come\u00e7ar.",
+        "zh": "\u5728\u7b2c 01\u201305 \u5c55\u5385\u4f53\u9a8c\u6bd4\u7279\u7cbe\u786e\u538b\u7f29\u3001AI \u5185\u6838\u57fa\u51c6\u6d4b\u8bd5\u548c\u79bb\u7ebf Ed25519 \u8bb8\u53ef\u3002\u6253\u5f00\u4f7f\u7528\u6307\u5357\u5373\u53ef\u5feb\u901f\u5f00\u59cb\u3002"
+      },
+      "min_tier": "all",
+      "severity": "info",
+      "title": {
+        "de": "Willkommen bei Baguet Studio 1.0",
+        "en": "Welcome to Baguet Studio 1.0",
+        "es": "Bienvenido a Baguet Studio 1.0",
+        "fr": "Bienvenue dans Baguet Studio 1.0",
+        "ja": "Baguet Studio 1.0 \u3078\u3088\u3046\u3053\u305d",
+        "pt": "Bem-vindo ao Baguet Studio 1.0",
+        "zh": "\u6b22\u8fce\u4f7f\u7528 Baguet Studio 1.0"
+      }
+    }
+  ],
+  "public_key_hex": "23b11828301daf36688ba58ac1e863108cecde14aa4b8751432448548155f537",
+  "pypi_spec": "baguet==1.0.18",
+  "release_date": "2026-11-01",
+  "schema": "baguet.studio.manifest.v1",
+  "sequence": 1796850115,
+  "signature": "539687c2b64f535b06cdaa9174324e1fc92e13d69c5bc33698b1457b0c2dc68fc69e5da7f205860f66dd1f5d05985e85d73dd1f387756e02a3a1d924ac164c09"
+}

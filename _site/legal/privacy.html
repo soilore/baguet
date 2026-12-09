@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BAGUET 1.0 // PRIVACY AND DATA GOVERNANCE POLICY</title>
+  <meta name="description" content="BAGUET 1.0 Privacy and Data Governance Policy. Zero Telemetry by Design architecture, strictly local processing, and compliance with the highest international standards of privacy and data sovereignty.">
+  <link rel="icon" type="image/png" href="../studio/baguet-favicon-white-512.png">
+
+  <!-- 
+    BAGUET 1.0 — OFFICIAL PRIVACY & DATA GOVERNANCE SPECIFICATION
+    Design System: 1px Hairline Architecture, 0px Border-Radius, Zero Emojis, 100% Offline
+  -->
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & SYSTEM
+       ========================================================================== */
+    :root {
+      --bg-museum: #F6F5F0;       /* Raw architectural cotton paper — 60%+ negative space */
+      --bg-plinth: #EFECE6;       /* Limestone plinth / laboratory workbench */
+      --bg-card: #FFFFFF;         /* Catalog card / pure white chassis */
+      --bg-terminal: #0A0A0A;     /* Black anodized aluminum / command console */
+      --ink-primary: #0A0A0A;     /* Deep lithographic black ink */
+      --ink-muted: #6E6D68;       /* Technical graphite */
+      --accent-swiss: #D92B2B;    /* Surgical operational highlight red */
+      --accent-crypto: #14213D;   /* Cryptographic Navy Blue (Ed25519 / AES-256-SIV) */
+      --accent-green: #2E7D32;    /* Forensic verification military green */
+      
+      --hairline: 1px solid var(--ink-primary);
+      --hairline-subtle: 1px solid rgba(10, 10, 10, 0.15);
+      --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Berkeley Mono', 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+      
+      --header-h: 52px;
+      --sidebar-w: 320px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0px !important; /* CARDINAL RULE: ZERO ROUNDED CORNERS */
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-swiss) !important;
+      outline-offset: 1px !important;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-museum);
+      color: var(--ink-primary);
+    }
+
+    body {
+      background-color: var(--bg-museum);
+      color: var(--ink-primary);
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      line-height: 1.65;
+      letter-spacing: -0.01em;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    ::selection {
+      background: var(--accent-swiss);
+      color: #FFFFFF;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-feature-settings: "tnum" 1, "zero" 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .swiss-red { color: var(--accent-swiss); }
+    .crypto-blue { color: var(--accent-crypto); }
+    .text-muted { color: var(--ink-muted); }
+
+    /* Typographic Registration Marks (+) */
+    .reg-mark {
+      position: relative;
+    }
+    .reg-mark::before, .reg-mark::after {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-swiss);
+      line-height: 1;
+      width: 14px;
+      height: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .reg-mark.top-left::before { content: "+"; top: -1px; left: -1px; transform: translate(-50%, -50%); }
+    .reg-mark.top-right::after { content: "+"; top: -1px; right: -1px; transform: translate(50%, -50%); }
+    .reg-mark.bottom-left::before { content: "+"; bottom: -1px; left: -1px; transform: translate(-50%, 50%); }
+    .reg-mark.bottom-right::after { content: "+"; bottom: -1px; right: -1px; transform: translate(50%, 50%); }
+
+    /* ==========================================================================
+       2. MONUMENTAL INSTRUMENT-STYLE TOP HEADER
+       ========================================================================== */
+    .doc-topbar {
+      position: sticky;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--header-h);
+      background-color: var(--bg-museum);
+      border-bottom: var(--hairline);
+      z-index: 1000;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+    }
+
+    .topbar-cell {
+      border-right: var(--hairline);
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+    }
+
+    .topbar-brand {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      gap: 12px;
+      white-space: nowrap;
+    }
+
+    .topbar-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border: 1px solid var(--accent-swiss);
+      background: var(--accent-swiss);
+      color: #FFF;
+      letter-spacing: 0.05em;
+    }
+
+    
+    /* ==========================================================================
+       DOCUMENT SWITCHING TABS & MONUMENTAL TOP HEADER
+       VERTICALLY ALIGNED WITH SIDEBAR (WIDTH: VAR(--SIDEBAR-W))
+       ========================================================================== */
+    .doc-topbar {
+      position: sticky;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--header-h);
+      background-color: var(--bg-museum);
+      border-bottom: var(--hairline);
+      z-index: 1000;
+      display: flex;
+      align-items: stretch;
+      padding: 0;
+      margin: 0;
+      box-sizing: border-box;
+    }
+
+    .topbar-cell {
+      display: flex;
+      align-items: center;
+    }
+
+    /* Logo box with width identical to sidebar (320px) for absolute vertical alignment */
+    .topbar-brand {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      max-width: var(--sidebar-w);
+      height: 100%;
+      box-sizing: border-box;
+      border-right: var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 0 18px;
+      white-space: nowrap;
+      background: var(--bg-museum);
+    }
+
+    .header-brand-icon {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+    }
+
+    .header-brand-text {
+      height: 28px;
+      object-fit: contain;
+    }
+
+    .header-brand-tag {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent-swiss);
+      border: none;
+      background: transparent;
+      padding: 0;
+      margin-left: 12px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .topbar-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border: 1px solid var(--accent-swiss);
+      background: var(--accent-swiss);
+      color: #FFF;
+      letter-spacing: 0.05em;
+    }
+
+    /* Document Switching Tabs - No duplicate left border and no margin */
+    .topbar-doc-tabs {
+      display: flex;
+      align-items: stretch;
+      margin: 0;
+      padding: 0;
+      border-left: none; /* ELIMINATES DUPLICATE DIVIDER LINE */
+    }
+
+    .topbar-doc-tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 20px;
+      background: transparent;
+      border: none;
+      border-right: var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      cursor: pointer;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .topbar-doc-tab:hover {
+      background: var(--bg-plinth);
+      color: var(--ink-primary);
+    }
+
+    .topbar-doc-tab.active {
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      box-shadow: inset 0 -2px 0 var(--accent-swiss);
+    }
+
+    /* Neutral spacer filling the central gap up to the right-side actions */
+    .topbar-status-spacer {
+      flex: 1;
+      height: 100%;
+      border-right: var(--hairline);
+      background: transparent;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .topbar-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      background: transparent;
+      border: none;
+      border-right: var(--hairline);
+      padding: 0 16px;
+      cursor: pointer;
+      color: var(--ink-primary);
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.12s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .topbar-btn:hover {
+      background: var(--bg-plinth);
+      color: var(--accent-swiss);
+    }
+
+    .topbar-btn:last-child {
+      border-right: none;
+    }
+
+    @media (max-width: 960px) {
+      .topbar-brand {
+        width: auto;
+        min-width: 0;
+        max-width: none;
+        padding: 0 12px;
+      }
+      .topbar-status-spacer {
+        display: none;
+      }
+      .topbar-doc-tab {
+        padding: 0 10px;
+        font-size: 10px;
+      }
+      .topbar-btn {
+        padding: 0 10px;
+        font-size: 10px;
+      }
+    }
+
+
+    /* ==========================================================================
+       3. GENERAL STRUCTURE (2-COLUMN LAYOUT: INDEX + ARTICLE)
+       ========================================================================== */
+    .doc-container {
+      display: flex;
+      min-height: calc(100vh - var(--header-h));
+      position: relative;
+    }
+
+    .doc-sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      border-right: var(--hairline);
+      background: var(--bg-museum);
+      position: sticky;
+      top: var(--header-h);
+      height: calc(100vh - var(--header-h));
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+    }
+
+    .sidebar-header {
+      padding: 16px 18px;
+      border-bottom: var(--hairline);
+      background: var(--bg-plinth);
+    }
+
+    .sidebar-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-search {
+      margin-top: 10px;
+      position: relative;
+    }
+
+    .sidebar-input {
+      width: 100%;
+      border: 1px solid var(--ink-primary);
+      background: #FFFFFF;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-primary);
+      outline: none;
+    }
+
+    .sidebar-input:focus {
+      border-color: var(--accent-swiss);
+    }
+
+    .sidebar-nav {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .nav-item {
+      border-bottom: var(--hairline-subtle);
+    }
+
+    .nav-link {
+      display: block;
+      padding: 10px 18px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--ink-muted);
+      text-decoration: none;
+      border-left: 3px solid transparent;
+      transition: all 0.12s ease;
+    }
+
+    .nav-link:hover {
+      background: var(--bg-plinth);
+      color: var(--ink-primary);
+      border-left-color: var(--ink-primary);
+    }
+
+    .nav-link.active {
+      background: #FFFFFF;
+      color: var(--accent-swiss);
+      font-weight: 700;
+      border-left-color: var(--accent-swiss);
+    }
+
+    .nav-code {
+      display: inline-block;
+      font-size: 10px;
+      color: var(--accent-swiss);
+      margin-right: 6px;
+      font-weight: 700;
+    }
+
+    .sidebar-footer {
+      padding: 14px 18px;
+      border-top: var(--hairline);
+      background: var(--bg-plinth);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+
+    .doc-main {
+      flex: 1;
+      padding: 48px 64px 120px;
+      max-width: 1120px;
+      margin: 0 auto;
+      background: var(--bg-museum);
+    }
+
+    /* ==========================================================================
+       4. MONUMENTAL CATALOG CARD PLINTH
+       ========================================================================== */
+    .catalog-monumental-card {
+      border: var(--hairline);
+      background: var(--bg-card);
+      padding: 42px;
+      margin-bottom: 56px;
+      position: relative;
+    }
+
+    .catalog-supertitle {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent-swiss);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .catalog-title {
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+      color: var(--ink-primary);
+    }
+
+    .catalog-subline {
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      margin-bottom: 28px;
+      max-width: 900px;
+    }
+
+    .catalog-metadata-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1px;
+      background: var(--ink-primary);
+      border: var(--hairline);
+      margin: 28px 0;
+    }
+
+    .metadata-cell {
+      background: var(--bg-card);
+      padding: 14px 18px;
+    }
+
+    .metadata-label {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .metadata-value {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .summary-box-3sec {
+      border: 1px solid var(--ink-primary);
+      background: var(--bg-plinth);
+      padding: 24px;
+      margin: 28px 0;
+      position: relative;
+    }
+
+    .summary-box-header {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-swiss);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .summary-box-content {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--ink-primary);
+    }
+
+    /* ==========================================================================
+       5. CATALOG SECTION PLATES
+       ========================================================================== */
+    .doc-section {
+      margin-top: 64px;
+      padding-top: 32px;
+      border-top: var(--hairline);
+    }
+
+    .section-plate-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--ink-primary);
+      padding-bottom: 12px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .section-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--accent-swiss);
+      text-transform: uppercase;
+    }
+
+    h2.section-heading {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      margin-top: 4px;
+    }
+
+    .section-acc-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+    }
+
+    h3.subsection-heading {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+      margin: 32px 0 16px;
+      padding-left: 12px;
+      border-left: 3px solid var(--accent-swiss);
+    }
+
+    p {
+      margin-bottom: 16px;
+      color: var(--ink-primary);
+    }
+
+    ol, ul {
+      margin: 0 0 20px 24px;
+      color: var(--ink-primary);
+    }
+
+    li {
+      margin-bottom: 10px;
+      line-height: 1.6;
+    }
+
+    p code, li code {
+      background: var(--bg-plinth);
+      color: var(--ink-primary);
+      border: 1px solid rgba(10, 10, 10, 0.2);
+      padding: 2px 5px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .lab-plate {
+      border: var(--hairline);
+      background: var(--bg-card);
+      padding: 20px 24px;
+      margin: 24px 0;
+      position: relative;
+    }
+
+    .lab-plate-note {
+      border-left: 4px solid var(--ink-primary);
+      background: var(--bg-plinth);
+    }
+
+    .legal-reserved-block {
+      border: 1px dashed var(--ink-primary);
+      background: var(--bg-plinth);
+      padding: 20px;
+      margin: 20px 0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: var(--ink-primary);
+      white-space: pre-wrap;
+    }
+
+    .back-to-top-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 28px;
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      border: 1px solid var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 10px 16px;
+      cursor: pointer;
+      z-index: 999;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+      box-shadow: 4px 4px 0px rgba(10, 10, 10, 0.2);
+    }
+
+    .back-to-top-btn:hover {
+      background: var(--accent-swiss);
+      border-color: var(--accent-swiss);
+    }
+
+    @media (max-width: 960px) {
+      .doc-sidebar { display: none; }
+      .doc-main { padding: 32px 20px 80px; }
+      .catalog-monumental-card { padding: 24px; }
+      .catalog-title { font-size: 26px; }
+      .topbar-status { display: none; }
+    }
+  </style>
+
+</head>
+<body>
+
+  <header class="doc-topbar">
+    <div class="topbar-brand header-brand">
+      <img src="../studio/baguet-icon-logo.png" alt="Baguet Icon" class="header-brand-icon" onerror="this.style.display='none'">
+      <img src="../studio/baguet-text-logo.png" alt="Baguet Typography" class="header-brand-text" onerror="this.style.display='none'">
+      <span class="mono header-brand-tag">1.0</span>
+    </div>
+
+    <!-- DOCUMENT NAVIGATION TABS (ALIGNED TO SIDEBAR) -->
+    <nav class="topbar-doc-tabs" aria-label="Document navigation">
+      <a href="/legal/guide" class="topbar-doc-tab " id="tab-guide">
+        <span class="mono swiss-red">[01]</span>
+        <span>TECHNICAL GUIDE</span>
+      </a>
+      <a href="/legal/terms" class="topbar-doc-tab " id="tab-terms">
+        <span class="mono swiss-red">[02]</span>
+        <span>TERMS &amp; LICENSE</span>
+      </a>
+      <a href="/legal/privacy" class="topbar-doc-tab active" id="tab-privacy">
+        <span class="mono swiss-red">[03]</span>
+        <span>PRIVACY</span>
+      </a>
+      <a href="/legal/litepaper" class="topbar-doc-tab " id="tab-litepaper">
+        <span class="mono swiss-red">[04]</span>
+        <span>LITEPAPER</span>
+      </a>
+    </nav>
+
+    <!-- NEUTRAL SPACER (NO STATUS TEXT PER SPECIFICATION) -->
+    <div class="topbar-status-spacer"></div>
+
+    <div class="topbar-actions">
+      <a href="https://github.com/soilore/baguet" target="_blank" rel="noopener" class="topbar-btn">
+        [GITHUB REPO]
+      </a>
+      <a href="https://baguet.soilore.com" target="_blank" rel="noopener" class="topbar-btn">
+        [WEB PORTAL]
+      </a>
+      <button class="topbar-btn" onclick="window.print()">
+        [DOWNLOAD]
+      </button>
+    </div>
+  </header>
+
+  <div class="doc-container">
+    <aside class="doc-sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">
+          <span>CATALOG INDEX</span>
+          <span class="mono swiss-red">[06 ARTICLES]</span>
+        </div>
+        <div class="sidebar-search">
+          <input type="text" id="sidebar-filter-input" class="sidebar-input mono" placeholder="FILTER PRIVACY..." oninput="filterSidebarIndex()">
+        </div>
+      </div>
+
+      <ul class="sidebar-nav" id="sidebar-nav-list">
+        <li class="nav-item">
+          <a href="#introducao" class="nav-link active">
+            <span class="nav-code">[00]</span> Overview &amp; Summary
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#nao-coleta" class="nav-link">
+            <span class="nav-code">[01]</span> Absolute Non-Collection
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#seguranca-studio" class="nav-link">
+            <span class="nav-code">[02]</span> Network &amp; Studio Security
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#pagamentos-cadastrais" class="nav-link">
+            <span class="nav-code">[03]</span> Cookies, Geolocation &amp; Billing
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#conformidade-global" class="nav-link">
+            <span class="nav-code">[04]</span> Global Privacy Standards
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#armazenamento-local" class="nav-link">
+            <span class="nav-code">[05]</span> Local Storage &amp; Deletion
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#texto-juridico" class="nav-link">
+            <span class="nav-code">[06]</span> Terms, Consent &amp; Channels
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div><strong>INTEGRITY:</strong> SHA-256 BIT-EXACT</div>
+        <div><strong>ARCHITECTURE:</strong> 100% AIR-GAPPED</div>
+        <div><strong>SUPPORT:</strong> CONTACT@SOILORE.COM</div>
+      </div>
+    </aside>
+
+    <main class="doc-main">
+      <!-- MONUMENTAL CATALOG CARD -->
+      <article class="catalog-monumental-card reg-mark top-left bottom-right" id="introducao">
+        <div class="catalog-supertitle">
+          <span>BAGUET DATA GOVERNANCE SPECIFICATION</span>
+          <span>//</span>
+          <span>SPEC-LEGAL-PRIVACY</span>
+          <span>//</span>
+          <span>EDITION 2026.10</span>
+        </div>
+
+        <h1 class="catalog-title">
+          Privacy and Data Governance Policy
+        </h1>
+
+        <p class="catalog-subline">
+          Formal declaration of data sovereignty, strict <em>Zero Telemetry by Design</em> architecture, and international regulatory compliance for 100% local and isolated <em>(air-gapped)</em> executions.
+        </p>
+
+        <!-- CURATORIAL METADATA GRID -->
+        <div class="catalog-metadata-grid">
+          <div class="metadata-cell">
+            <div class="metadata-label">ARCHITECTURE</div>
+            <div class="metadata-value">Zero Telemetry by Design</div>
+          </div>
+          <div class="metadata-cell">
+            <div class="metadata-label">PROCESSING</div>
+            <div class="metadata-value">100% Local / Sovereign</div>
+          </div>
+          <div class="metadata-cell">
+            <div class="metadata-label">SECURITY</div>
+            <div class="metadata-value">AES-256-SIV &amp; Ed25519</div>
+          </div>
+          <div class="metadata-cell">
+            <div class="metadata-label">COMPLIANCE</div>
+            <div class="metadata-value">LGPD / GDPR / HIPAA</div>
+          </div>
+          <div class="metadata-cell">
+            <div class="metadata-label">CERTIFIED VERSION</div>
+            <div class="metadata-value">1.0 Official</div>
+          </div>
+          <div class="metadata-cell">
+            <div class="metadata-label">INSTITUTIONAL SUPPORT</div>
+            <div class="metadata-value">contact@soilore.com</div>
+          </div>
+        </div>
+
+        <!-- 3-SECOND SUMMARY -->
+        <div class="summary-box-3sec">
+          <div class="summary-box-header">
+            <span>[EXECUTIVE SUMMARY]</span>
+          </div>
+          <div class="summary-box-content">
+            BAGUET adopts a strict <em>Zero Telemetry by Design</em> architecture. The software operates strictly locally on your own infrastructure, never transmits file data or AI models over the internet, and has no access to processed content.
+          </div>
+        </div>
+      </article>
+
+      <!-- SECTION 1: ABSOLUTE NON-COLLECTION -->
+      <section class="doc-section" id="nao-coleta">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[ZERO TELEMETRY ARCHITECTURE]</div>
+            <h2 class="section-heading">1. Principle of Absolute Non-Collection (Zero Telemetry by Design)</h2>
+          </div>
+          <div class="section-acc-num">SEC.PRIV-01</div>
+        </div>
+
+        <ol>
+          <li><strong>Strictly Local Processing:</strong> All algorithmic processing—including data compression, decompression, Top-K vector search, direct attention computation (Flash-SDPA), container reversal, and forensic verification of mathematical integrity—is executed exclusively on the processor and memory of the computing environment where the software is installed. At no time are files, tensors, matrices, or models transferred to external servers.</li>
+          <li><strong>Absence of Telemetry and Trackers in the Software:</strong> The BAGUET software ecosystem (the compiled native engine, the client library and command-line utilities, and the Studio local visual interface) was engineered with zero telemetry. There are no hidden tracking routines, behavioral usage analytics modules, automated remote communication commands (<em>phone-home</em>), or transmission of diagnostic reports without the explicit consent and manual action of the operator.</li>
+          <li><strong>Native Compatibility with Isolated Environments (<em>Air-Gapped</em>):</strong> The software is designed and certified to operate at 100% of its capacity within infrastructures completely disconnected from any external network or internet access (<em>air-gap</em>), without requiring remote communication for license validation or key verification.</li>
+        </ol>
+      </section>
+
+      <!-- SECTION 2: STUDIO NETWORK AND SECURITY -->
+      <section class="doc-section" id="seguranca-studio">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[LOCAL NETWORK SECURITY]</div>
+            <h2 class="section-heading">2. Network Architecture and Security of BAGUET Studio</h2>
+          </div>
+          <div class="section-acc-num">SEC.PRIV-02</div>
+        </div>
+
+        <ol>
+          <li><strong>Strict Local Connection (<em>Loopback</em> <code>127.0.0.1</code>):</strong> The BAGUET Studio visual interface starts its local application service bound strictly to the device's <em>loopback</em> interface (<code>127.0.0.1</code> / <code>localhost</code>). Requests or connection attempts originating from other computers on the local network or from external public networks are rejected by the operating system.</li>
+          <li><strong>Defense Against Unauthorized Cross-Origin Requests:</strong> Studio's internal communication endpoints validate origin headers (such as <code>Origin</code> and <code>Sec-Fetch-Site</code>) and employ local session protections to ensure that pages or scripts open in other browser tabs or windows cannot trigger requests to the local execution port.</li>
+          <li><strong>Browser Data Isolation:</strong> The graphical interface uses the browser's preference storage (<code>localStorage</code>) exclusively to record user experience preferences (such as cosmetic theme options and the selected language among available options), without generating cross-site profile tracking cookies or collecting browsing habits.</li>
+        </ol>
+      </section>
+
+      <!-- SECTION 3: WEB BROWSING, COOKIES, GEOLOCATION AND BILLING -->
+      <section class="doc-section" id="pagamentos-cadastrais">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[WEB BROWSING, COOKIES &amp; REGISTRATION]</div>
+            <h2 class="section-heading">3. Web Browsing, Cookie Policy, Geolocation, and Registration Data Processing</h2>
+          </div>
+          <div class="section-acc-num">SEC.PRIV-03</div>
+        </div>
+
+        <p>
+          When browsing our web portal (<a href="https://baguet.soilore.com" target="_blank" rel="noopener" style="color: var(--accent-swiss); font-weight: 700;">https://baguet.soilore.com</a>) and/or interacting with online services linked to the ecosystem, certain types of cookies, technical identifiers, and connection and geolocation data collection mechanisms may be used for operational, tax, and cybersecurity purposes, <strong>including but not limited to those listed below</strong>:
+        </p>
+
+        <ol>
+          <li>
+            <strong>Categories and Types of Cookies Used:</strong>
+            <ul>
+              <li><strong>Strictly Necessary and Security Cookies:</strong> Essential to enable secure navigation across the portal, authenticate legitimate sessions, balance server loads, prevent denial-of-service (DDoS) attacks, and block electronic fraud in forms and requests;</li>
+              <li><strong>Functionality and Preference Cookies:</strong> Used to store parameters defined by the visitor, such as regional preferences, documentation reading language, and visual interface options;</li>
+              <li><strong>Analytical and Technical Performance Cookies:</strong> Used on a purely aggregated and anonymized basis to measure response rates, page-loading stability, and traffic volumes, assisting in the capacity planning of our infrastructure without identifying individual natural persons.</li>
+            </ul>
+          </li>
+          <li><strong>Collection and Processing of Geolocation and Connection Data:</strong> During navigation on the official portal and, in particular, when purchasing or subscribing to commercial plans and issuing activation tokens, connection information (including Internet Protocol - IP address) and approximate geolocation may be collected. This information is processed strictly for the purpose of determining the tax domicile of the transaction, calculating applicable tax rates (such as withholding tax and international software import/export duties), preventing registration fraud, and complying with legal obligations before competent tax authorities.</li>
+          <li><strong>Payment Processing and PCI-DSS Banking Standard:</strong> When subscribing to commercial tiers, financial transactions are processed by reputable international partner payment processors certified under the highest global banking security standard (PCI-DSS Level 1). Soilore Tech and the BAGUET team <strong>never</strong> store, process, or have access to full credit card numbers or financial security codes of purchasers.</li>
+          <li><strong>Corporate Registration Data Minimization:</strong> The collection of registration information is restricted to the data indispensable for identifying the purchaser, issuing invoices and tax receipts, and delivering the offline cryptographic token (<code>BGTL1</code>), fundamentally comprising the organization's legal name and corporate email address for technical and financial contact.</li>
+        </ol>
+      </section>
+
+      <!-- SECTION 4: COMPLIANCE WITH GLOBAL PRIVACY STANDARDS -->
+      <section class="doc-section" id="conformidade-global">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[GLOBAL PRIVACY STANDARDS]</div>
+            <h2 class="section-heading">4. Compliance with International Data Protection Standards</h2>
+          </div>
+          <div class="section-acc-num">SEC.PRIV-04</div>
+        </div>
+
+        <p>
+          BAGUET is developed and distributed in alignment with best governance practices and the strictest international principles of data protection and privacy:
+        </p>
+
+        <ol>
+          <li><strong>Fundamental Principles of <em>Privacy by Design</em> and <em>Privacy by Default</em>:</strong> BAGUET's architecture ensures that privacy and data isolation constitute the default operating state, rather than a setting that the operator must remember or manually enable. The compiled source code neither copies data in transit nor stores unauthorized telemetry.</li>
+          <li><strong>Exclusive Controller Sovereignty and No International Transfers:</strong> The software operates strictly as a tool installed and executed within the user's own infrastructure (<em>on-premises</em> / sovereign model). The licensed organization retains absolute control, ownership, and full custody of its databases and tensors, with no unauthorized international transfers of personal data carried out by the software.</li>
+          <li><strong>Suitability for Sensitive Data and Critical Health Information:</strong> By operating disconnected from public networks (<em>air-gapped</em>) and integrating native authenticated encryption for data at rest (<code>BGT-AE</code> / AES-256-SIV), the software fully meets the technical requirements demanded for the confidential processing of mission-critical industrial records, health records, and sensitive data, ensuring unconditional integrity and confidentiality.</li>
+          <li><strong>Commitment to Non-Commercialization of Data:</strong> Under no circumstances does BAGUET sell, share, rent, monetize, or transfer user registration data or browsing logs to advertising companies, <em>data brokers</em>, or marketing partners.</li>
+        </ol>
+      </section>
+
+      <!-- SECTION 5: LOCAL STORAGE AND USER-INITIATED DELETION -->
+      <section class="doc-section" id="armazenamento-local">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[LOCAL PERSISTENCE &amp; SOVEREIGNTY]</div>
+            <h2 class="section-heading">5. Local Storage, Retention, and Permanent Deletion of Information</h2>
+          </div>
+          <div class="section-acc-num">SEC.PRIV-05</div>
+        </div>
+
+        <ol>
+          <li><strong>Scope of Files Retained on Local Disk:</strong> The only information retained on the local disk of the operator's environment is that strictly necessary for offline authentication of contracted licenses and personalization of the local interface (such as language and theme preferences), restricted to the user's configuration directory within their own operating system.</li>
+          <li><strong>Sovereign and Autonomous Deletion:</strong> The user holds full autonomy to uninstall the software and immediately delete any residual directory or file at any time, using the standard commands and utilities of their operating environment, without requiring support requests, prior authorizations, or communication with remote servers.</li>
+          <li><strong>Absence of Remote Retention of Production Data:</strong> No data, search index, mathematical summary, or operation history processed by the software remains stored on Soilore Tech servers or in third-party clouds. The integrity and disposal of working data constitute the exclusive prerogative of the operator.</li>
+        </ol>
+      </section>
+
+      <!-- SECTION 6: LEGAL PROVISIONS, CONSENT, AND FORMAL CHANNELS -->
+      <section class="doc-section" id="texto-juridico">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[LEGAL TERMS &amp; CONSENT]</div>
+            <h2 class="section-heading">6. Final Provisions, Data Subject Rights, Consent Management, and Official Channels</h2>
+          </div>
+          <div class="section-acc-num">SEC.PRIV-06</div>
+        </div>
+
+        <ol>
+          <li>
+            <strong>Informed Consent and Acceptance of Terms:</strong> Accessing our portal, downloading packages, or operating any component of the BAGUET software ecosystem constitutes a declaration that the user or organization has previously reviewed this Privacy Policy and the applicable Terms of Use, accepting them in full. Continued use of our services or documentation following the publication of revisions to this document will constitute confirmation of acceptance of the updated conditions.
+          </li>
+          <li>
+            <strong>Rights Guaranteed to Data Subjects:</strong> In accordance with the strictest international governance and privacy standards, users and representatives of contracting organizations are guaranteed the following rights regarding their formally maintained registration data:
+            <ul>
+              <li><strong>Confirmation and Access:</strong> Right to obtain confirmation of the existence of processing and to access the registration and tax data maintained by virtue of the commercial relationship;</li>
+              <li><strong>Rectification and Updating:</strong> Right to request immediate correction of incomplete, inaccurate, or outdated registration information;</li>
+              <li><strong>Erasure and Anonymization:</strong> Prerogative to request the deletion or anonymization of registration data upon termination of the contractual relationship, subject to mandatory data retention required to comply with legal, regulatory, and tax obligations;</li>
+              <li><strong>Revocation of Communications:</strong> Right to opt out at any time from receiving institutional messages, operational notices, or notifications that are not strictly essential to software security or contract performance.</li>
+            </ul>
+          </li>
+          <li>
+            <strong>Cookie Management by the Visitor:</strong> The visitor or user may manage their cookie preferences directly through the settings menus of their own web browser, and may block, clear, or restrict the storage of cookies at any time. Please note that disabling strictly necessary cookies may affect the functionality of protected areas or the online purchasing and billing flow.
+          </li>
+          <li>
+            <strong>Information Security Safeguards:</strong> All transmissions of registration information and requests directed to our web portal are protected by modern channel encryption protocols (HTTPS / TLS 1.3), strict access privilege controls, and continuous cyber incident prevention routines.
+          </li>
+          <li>
+            <strong>Updates and Public Notice of Amendments:</strong> This Privacy Policy may be enhanced at any time to incorporate new security safeguards, adapt to technical developments, or align with industry best practices. All amendments will be published in the official documentation with reference to the date of the latest revision.
+          </li>
+          <li>
+            <strong>Privacy Support and Communication Channel:</strong> To clarify questions, request additional information regarding our data governance practices, exercise the rights provided under this policy, or submit formal privacy communications, we provide our official communication channel: <span class="swiss-red">contact@soilore.com</span>.
+          </li>
+        </ol>
+      </section>
+
+      <!-- FINAL FOOTER -->
+      <footer style="margin-top: 100px; padding-top: 32px; border-top: 2px solid var(--ink-primary); font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div>
+          <strong>BAGUET 1.0</strong> // SOILORE TECH &amp; ECOSYSTEM CONTRIBUTORS
+        </div>
+        <div>
+          C-ABI: RUST-SIMD (AVX2/NEON)
+        </div>
+        <div>
+          LICENSING: <span class="swiss-red">BAGUET EULA v1.0</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <button class="back-to-top-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+    <span>[ ↑ TOP ]</span>
+  </button>
+
+  <script>
+    function filterSidebarIndex() {
+      const input = document.getElementById('sidebar-filter-input');
+      const filter = input.value.toUpperCase();
+      const list = document.getElementById('sidebar-nav-list');
+      const items = list.getElementsByTagName('li');
+
+      for (let i = 0; i < items.length; i++) {
+        const link = items[i].getElementsByTagName('a')[0];
+        if (link) {
+          const txtValue = link.textContent || link.innerText;
+          if (txtValue.toUpperCase().indexOf(filter) > -1) {
+            items[i].style.display = '';
+          } else {
+            items[i].style.display = 'none';
+          }
+        }
+      }
+    }
+
+    window.addEventListener('scroll', () => {
+      const sections = document.querySelectorAll('section.doc-section, article.catalog-monumental-card');
+      const navLinks = document.querySelectorAll('.sidebar-nav .nav-link');
+      let currentId = '';
+
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop - 120;
+        if (window.pageYOffset >= sectionTop) {
+          currentId = section.getAttribute('id');
+        }
+      });
+
+      if (currentId) {
+        navLinks.forEach(link => {
+          link.classList.remove('active');
+          if (link.getAttribute('href') === '#' + currentId) {
+            link.classList.add('active');
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

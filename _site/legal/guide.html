@@ -1,0 +1,4019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BAGUET 1.0 // OFFICIAL TECHNICAL GUIDE</title>
+  <meta name="description" content="Official technical guide for installing, using, and operating BAGUET 1.0. Compute-on-Compressed-Data, Python SDK, CLI, Studio, Benchmarks, Offline BGTL1 Governance, and Legal Terms.">
+  <link rel="icon" type="image/png" href="../studio/baguet-favicon-white-512.png">
+
+  <!-- 
+    BAGUET 1.0 — OFFICIAL TECHNICAL SPECIFICATION & PROJECT DOCUMENT
+    Design System: Minimalist High-Density Typographic Architecture
+    Aesthetic: High-Precision Technical Documentation & System Reference
+    Design Rules: 
+      - 100% Offline / Air-Gapped Ready
+      - Zero Emojis in HTML/CSS/JS
+      - Strict 0px Border-Radius everywhere (border-radius: 0px !important)
+      - Zero Neon Glow / Zero Glassmorphism Blur / Zero Cyberpunk
+      - High Legibility Monospace & Architectural Typography
+      - Standard Universal Headings, Code Delimiters & Semantic Markup
+  -->
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & SYSTEM
+       ========================================================================== */
+    :root {
+      --bg-museum: #F6F5F0;       /* Raw architectural cotton paper — 60%+ negative space */
+      --bg-plinth: #EFECE6;       /* Limestone plinth / laboratory bench */
+      --bg-card: #FFFFFF;         /* Catalog card / pure white chassis */
+      --bg-terminal: #0A0A0A;     /* Black anodized aluminum / command console */
+      --ink-primary: #0A0A0A;     /* Deep lithographic black ink */
+      --ink-muted: #6E6D68;       /* Technical graphite */
+      --accent-swiss: #D92B2B;    /* Surgical operational highlight red */
+      --accent-crypto: #14213D;   /* Cryptographic Navy Blue (Ed25519 / AES-256-SIV) */
+      --accent-green: #2E7D32;    /* Forensic verification military green */
+      
+      --hairline: 1px solid var(--ink-primary);
+      --hairline-subtle: 1px solid rgba(10, 10, 10, 0.15);
+      --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Berkeley Mono', 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+      
+      --header-h: 52px;
+      --sidebar-w: 320px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0px !important; /* CARDINAL RULE: ZERO ROUNDED CORNERS */
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-swiss) !important;
+      outline-offset: 1px !important;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-museum);
+      color: var(--ink-primary);
+    }
+
+    body {
+      background-color: var(--bg-museum);
+      color: var(--ink-primary);
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      line-height: 1.65;
+      letter-spacing: -0.01em;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    ::selection {
+      background: var(--accent-swiss);
+      color: #FFFFFF;
+    }
+
+    /* Typography and Tabular Numerals */
+    .mono {
+      font-family: var(--font-mono);
+      font-feature-settings: "tnum" 1, "zero" 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .swiss-red { color: var(--accent-swiss); }
+    .crypto-blue { color: var(--accent-crypto); }
+    .text-muted { color: var(--ink-muted); }
+    .uppercase { text-transform: uppercase; }
+
+    /* Swiss 45-Degree Hatching */
+    .hatch-45 {
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(10, 10, 10, 0.05),
+        rgba(10, 10, 10, 0.05) 1px,
+        transparent 1px,
+        transparent 5px
+      );
+    }
+
+    .hatch-red-45 {
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(217, 43, 43, 0.12),
+        rgba(217, 43, 43, 0.12) 1px,
+        transparent 1px,
+        transparent 5px
+      );
+    }
+
+    /* Typographic Registration Marks (+) */
+    .reg-mark {
+      position: relative;
+    }
+    .reg-mark::before, .reg-mark::after {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-swiss);
+      line-height: 1;
+      width: 14px;
+      height: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .reg-mark.top-left::before { content: "+"; top: -1px; left: -1px; transform: translate(-50%, -50%); }
+    .reg-mark.top-right::after { content: "+"; top: -1px; right: -1px; transform: translate(50%, -50%); }
+    .reg-mark.bottom-left::before { content: "+"; bottom: -1px; left: -1px; transform: translate(-50%, 50%); }
+    .reg-mark.bottom-right::after { content: "+"; bottom: -1px; right: -1px; transform: translate(50%, 50%); }
+
+    
+    
+    /* ==========================================================================
+       DOCUMENT SWITCHING TABS & MONUMENTAL TOP HEADER
+       VERTICALLY ALIGNED WITH THE SIDEBAR (WIDTH: VAR(--SIDEBAR-W))
+       ========================================================================== */
+    .doc-topbar {
+      position: sticky;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--header-h);
+      background-color: var(--bg-museum);
+      border-bottom: var(--hairline);
+      z-index: 1000;
+      display: flex;
+      align-items: stretch;
+      padding: 0;
+      margin: 0;
+      box-sizing: border-box;
+    }
+
+    .topbar-cell {
+      display: flex;
+      align-items: center;
+    }
+
+    /* Logo box with width identical to sidebar (320px) for exact vertical alignment */
+    .topbar-brand {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      max-width: var(--sidebar-w);
+      height: 100%;
+      box-sizing: border-box;
+      border-right: var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 0 18px;
+      white-space: nowrap;
+      background: var(--bg-museum);
+    }
+
+    .header-brand-icon {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+    }
+
+    .header-brand-text {
+      height: 28px;
+      object-fit: contain;
+    }
+
+    .header-brand-tag {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent-swiss);
+      border: none;
+      background: transparent;
+      padding: 0;
+      margin-left: 12px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .topbar-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border: 1px solid var(--accent-swiss);
+      background: var(--accent-swiss);
+      color: #FFF;
+      letter-spacing: 0.05em;
+    }
+
+    /* Document Switching Tabs - No duplicate left border and no margin */
+    .topbar-doc-tabs {
+      display: flex;
+      align-items: stretch;
+      margin: 0;
+      padding: 0;
+      border-left: none; /* ELIMINATES DUPLICATE DIVIDER LINE */
+    }
+
+    .topbar-doc-tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 20px;
+      background: transparent;
+      border: none;
+      border-right: var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      cursor: pointer;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .topbar-doc-tab:hover {
+      background: var(--bg-plinth);
+      color: var(--ink-primary);
+    }
+
+    .topbar-doc-tab.active {
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      box-shadow: inset 0 -2px 0 var(--accent-swiss);
+    }
+
+    /* Neutral spacer filling the center gap up to the right actions */
+    .topbar-status-spacer {
+      flex: 1;
+      height: 100%;
+      border-right: var(--hairline);
+      background: transparent;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .topbar-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      background: transparent;
+      border: none;
+      border-right: var(--hairline);
+      padding: 0 16px;
+      cursor: pointer;
+      color: var(--ink-primary);
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.12s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .topbar-btn:hover {
+      background: var(--bg-plinth);
+      color: var(--accent-swiss);
+    }
+
+    .topbar-btn:last-child {
+      border-right: none;
+    }
+
+    @media (max-width: 960px) {
+      .topbar-brand {
+        width: auto;
+        min-width: 0;
+        max-width: none;
+        padding: 0 12px;
+      }
+      .topbar-status-spacer {
+        display: none;
+      }
+      .topbar-doc-tab {
+        padding: 0 10px;
+        font-size: 10px;
+      }
+      .topbar-btn {
+        padding: 0 10px;
+        font-size: 10px;
+      }
+    }
+
+
+    /* ==========================================================================
+       3. OVERALL STRUCTURE (2-COLUMN LAYOUT: SECTION INDEX + ARTICLE)
+       ========================================================================== */
+    .doc-container {
+      display: flex;
+      min-height: calc(100vh - var(--header-h));
+      position: relative;
+    }
+
+    /* Left Sidebar: Navigation Index */
+    .doc-sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      border-right: var(--hairline);
+      background: var(--bg-museum);
+      position: sticky;
+      top: var(--header-h);
+      height: calc(100vh - var(--header-h));
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+    }
+
+    .sidebar-header {
+      padding: 16px 18px;
+      border-bottom: var(--hairline);
+      background: var(--bg-plinth);
+    }
+
+    .sidebar-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-search {
+      margin-top: 10px;
+      position: relative;
+    }
+
+    .sidebar-input {
+      width: 100%;
+      border: 1px solid var(--ink-primary);
+      background: #FFFFFF;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-primary);
+      outline: none;
+    }
+
+    .sidebar-input:focus {
+      border-color: var(--accent-swiss);
+    }
+
+    .sidebar-nav {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .nav-item {
+      border-bottom: var(--hairline-subtle);
+    }
+
+    .nav-link {
+      display: block;
+      padding: 10px 18px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--ink-muted);
+      text-decoration: none;
+      border-left: 3px solid transparent;
+      transition: all 0.12s ease;
+    }
+
+    .nav-link:hover {
+      background: var(--bg-plinth);
+      color: var(--ink-primary);
+      border-left-color: var(--ink-primary);
+    }
+
+    .nav-link.active {
+      background: #FFFFFF;
+      color: var(--accent-swiss);
+      font-weight: 700;
+      border-left-color: var(--accent-swiss);
+    }
+
+    .nav-code {
+      display: inline-block;
+      font-size: 10px;
+      color: var(--accent-swiss);
+      margin-right: 6px;
+      font-weight: 700;
+    }
+
+    .sidebar-footer {
+      padding: 14px 18px;
+      border-top: var(--hairline);
+      background: var(--bg-plinth);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+
+    /* Main Reading Area */
+    .doc-main {
+      flex: 1;
+      padding: 48px 64px 120px;
+      max-width: 1120px;
+      margin: 0 auto;
+      background: var(--bg-museum);
+    }
+
+    /* ==========================================================================
+       4. CATALOG RECORD MONUMENTAL PLINTH (INTRODUCTION)
+       ========================================================================== */
+    .catalog-monumental-card {
+      border: var(--hairline);
+      background: var(--bg-card);
+      padding: 42px;
+      margin-bottom: 56px;
+      position: relative;
+    }
+
+    .catalog-supertitle {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent-swiss);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .catalog-title {
+      font-size: 38px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+      color: var(--ink-primary);
+    }
+
+    .catalog-subline {
+      font-size: 17px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      margin-bottom: 28px;
+      max-width: 900px;
+    }
+
+    /* Record Metadata Grid */
+    .catalog-metadata-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1px;
+      background: var(--ink-primary);
+      border: var(--hairline);
+      margin: 28px 0;
+    }
+
+    .metadata-cell {
+      background: var(--bg-card);
+      padding: 14px 18px;
+    }
+
+    .metadata-label {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .metadata-value {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    /* 3-Second Summary Callout */
+    .summary-box-3sec {
+      border: 1px solid var(--ink-primary);
+      background: var(--bg-plinth);
+      padding: 24px;
+      margin: 28px 0;
+      position: relative;
+    }
+
+    .summary-box-header {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-swiss);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .summary-box-content {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--ink-primary);
+    }
+
+    /* Official Links Ribbon */
+    .official-links-ribbon {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: var(--hairline-subtle);
+    }
+
+    .official-link-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      background: var(--bg-plinth);
+      border: 1px solid var(--ink-primary);
+      padding: 8px 14px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.12s ease;
+    }
+
+    .official-link-pill:hover {
+      background: var(--ink-primary);
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       5. CATALOG SECTION PLATES (SECTION PLATES)
+       ========================================================================== */
+    .doc-section {
+      margin-top: 72px;
+      padding-top: 36px;
+      border-top: var(--hairline);
+    }
+
+    .section-plate-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--ink-primary);
+      padding-bottom: 12px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .section-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--accent-swiss);
+      text-transform: uppercase;
+    }
+
+    h2.section-heading {
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      margin-top: 4px;
+    }
+
+    .section-acc-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+    }
+
+    h3.subsection-heading {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+      margin: 36px 0 16px;
+      padding-left: 12px;
+      border-left: 3px solid var(--accent-swiss);
+    }
+
+    h4.tertiary-heading {
+      font-size: 15px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--ink-primary);
+      margin: 24px 0 12px;
+    }
+
+    p {
+      margin-bottom: 16px;
+      color: var(--ink-primary);
+    }
+
+    ul, ol {
+      margin: 0 0 20px 24px;
+      color: var(--ink-primary);
+    }
+
+    li {
+      margin-bottom: 8px;
+      line-height: 1.55;
+    }
+
+    /* Catalog-Style Custom Lists */
+    .catalog-list {
+      list-style: none;
+      margin: 20px 0;
+      padding: 0;
+      border: var(--hairline);
+      background: var(--bg-card);
+    }
+
+    .catalog-list-item {
+      padding: 14px 20px;
+      border-bottom: var(--hairline-subtle);
+      display: flex;
+      gap: 16px;
+    }
+
+    .catalog-list-item:last-child {
+      border-bottom: none;
+    }
+
+    .catalog-item-bullet {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-swiss);
+      min-width: 68px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       6. TERMINAL CONSOLES & CODE BLOCKS
+       ========================================================================== */
+    .terminal-chassis {
+      border: var(--hairline);
+      background: var(--bg-terminal);
+      color: #EFECE6;
+      margin: 24px 0 28px;
+      position: relative;
+    }
+
+    .terminal-bezel {
+      background: #141414;
+      border-bottom: 1px solid #282828;
+      padding: 9px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #9E9D98;
+    }
+
+    .terminal-bezel-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .terminal-indicator {
+      width: 8px;
+      height: 8px;
+      border: 1px solid #FFF;
+      background: var(--accent-swiss);
+      display: inline-block;
+    }
+
+    .terminal-bezel-tag {
+      font-weight: 700;
+      color: #FFF;
+      letter-spacing: 0.05em;
+    }
+
+    .terminal-lang-badge {
+      font-size: 9.5px;
+      padding: 1px 6px;
+      border: 1px solid #444;
+      background: #1F1F1F;
+      color: #AAA;
+      text-transform: uppercase;
+    }
+
+    .terminal-copy-btn {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      background: #242424;
+      color: #FFF;
+      border: 1px solid #444;
+      padding: 4px 10px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.12s ease;
+    }
+
+    .terminal-copy-btn:hover {
+      background: var(--accent-swiss);
+      border-color: var(--accent-swiss);
+    }
+
+    pre.code-block {
+      margin: 0;
+      padding: 18px 20px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      tab-size: 4;
+      color: #E5E7EB;
+      white-space: pre;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+    }
+
+    /* Inline code */
+    p code, li code, td code {
+      background: var(--bg-plinth);
+      color: var(--ink-primary);
+      border: 1px solid rgba(10, 10, 10, 0.2);
+      padding: 2px 5px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Clean Syntax Highlighting Tokens */
+    .tok-kw { color: #F87171; font-weight: 700; }        /* Keywords / def / import */
+    .tok-fn { color: #60A5FA; }                         /* Functions / methods */
+    .tok-str { color: #FCD34D; }                        /* Strings / literals */
+    .tok-cm { color: #78716C; font-style: italic; }     /* Comments */
+    .tok-num { color: #A78BFA; }                        /* Numbers */
+    .tok-cls { color: #34D399; font-weight: 700; }      /* Classes / types */
+
+    /* ==========================================================================
+       7. SWISS EDITORIAL TABLES (.SWISS-TABLE)
+       ========================================================================== */
+    .table-responsive-frame {
+      border: var(--hairline);
+      background: #FFFFFF;
+      overflow-x: auto;
+      margin: 24px 0 28px;
+    }
+
+    .swiss-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .swiss-table th {
+      background: var(--bg-plinth);
+      border-bottom: var(--hairline);
+      border-right: var(--hairline-subtle);
+      padding: 12px 16px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: var(--ink-primary);
+    }
+
+    .swiss-table td {
+      border-bottom: var(--hairline-subtle);
+      border-right: var(--hairline-subtle);
+      padding: 13px 16px;
+      line-height: 1.45;
+      color: var(--ink-primary);
+    }
+
+    .swiss-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .swiss-table th:last-child, .swiss-table td:last-child {
+      border-right: none;
+    }
+
+    .swiss-table tr:hover td {
+      background: rgba(10, 10, 10, 0.02);
+    }
+
+    .td-highlight {
+      background: rgba(217, 43, 43, 0.06);
+      font-weight: 700;
+      color: var(--accent-swiss);
+    }
+
+    .td-center {
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       8. WARNING, NOTE & STATEMENT PLATES (LABORATORY PLATES)
+       ========================================================================== */
+    .lab-plate {
+      border: var(--hairline);
+      background: var(--bg-card);
+      padding: 20px 24px;
+      margin: 24px 0;
+      position: relative;
+    }
+
+    .lab-plate-note {
+      border-left: 4px solid var(--ink-primary);
+      background: var(--bg-plinth);
+    }
+
+    .lab-plate-warning {
+      border-left: 4px solid var(--accent-swiss);
+      background: #FFF;
+    }
+
+    .lab-plate-crypto {
+      border-left: 4px solid var(--accent-crypto);
+      background: #FFF;
+    }
+
+    .lab-plate-header {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lab-plate-tag {
+      padding: 2px 6px;
+      background: var(--ink-primary);
+      color: #FFF;
+      font-size: 9px;
+    }
+
+    .lab-plate-tag.red {
+      background: var(--accent-swiss);
+    }
+
+    .lab-plate-tag.blue {
+      background: var(--accent-crypto);
+    }
+
+    .lab-plate-content {
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    /* Block reserved for legal text */
+    .legal-reserved-block {
+      border: 1px dashed var(--ink-primary);
+      background: var(--bg-plinth);
+      padding: 20px;
+      margin: 20px 0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: var(--ink-primary);
+    }
+
+    /* ==========================================================================
+       9. PROPRIETARY GRAPHIC DIAGRAMS AND INSTRUMENTS
+       ========================================================================== */
+    .diagram-instrument-frame {
+      border: var(--hairline);
+      background: #FFFFFF;
+      padding: 28px;
+      margin: 28px 0;
+      position: relative;
+    }
+
+    .diagram-bezel {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: var(--hairline);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .diagram-title {
+      font-weight: 700;
+      color: var(--ink-primary);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* 1:1 Comparative Ruler */
+    .comparative-ruler-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .ruler-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ruler-label-bar {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .ruler-track {
+      height: 28px;
+      background: var(--bg-plinth);
+      border: 1px solid var(--ink-primary);
+      position: relative;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .ruler-fill {
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .ruler-fill.swiss {
+      background: var(--accent-swiss);
+    }
+
+    .ruler-fill.hatch {
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(10, 10, 10, 0.12),
+        rgba(10, 10, 10, 0.12) 2px,
+        transparent 2px,
+        transparent 6px
+      );
+      color: var(--ink-muted);
+    }
+
+    .ruler-val {
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      z-index: 1;
+    }
+
+    .ruler-ticks {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(10, 10, 10, 0.2) 0px,
+        rgba(10, 10, 10, 0.2) 1px,
+        transparent 1px,
+        transparent 10%
+      );
+    }
+
+    /* Formatted ASCII / Schematic Diagram */
+    .ascii-schematic-box {
+      border: 1px solid var(--ink-primary);
+      background: #FFFFFF;
+      padding: 20px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.45;
+      overflow-x: auto;
+      white-space: pre;
+      color: var(--ink-primary);
+    }
+
+    /* ==========================================================================
+       10. STUDIO INTERACTIVE ELEMENTS AND SWITCHES
+       ========================================================================== */
+    .hall-spec-card {
+      border: var(--hairline);
+      background: #FFFFFF;
+      margin: 20px 0;
+      padding: 24px;
+    }
+
+    .hall-spec-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: var(--hairline-subtle);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .hall-num {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-swiss);
+    }
+
+    .hall-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .hall-steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hall-step-item {
+      display: flex;
+      gap: 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .hall-step-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--bg-plinth);
+      border: 1px solid var(--ink-primary);
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Back to Top Button */
+    .back-to-top-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 28px;
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      border: 1px solid var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 10px 16px;
+      cursor: pointer;
+      z-index: 999;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+      box-shadow: 4px 4px 0px rgba(10, 10, 10, 0.2);
+    }
+
+    .back-to-top-btn:hover {
+      background: var(--accent-swiss);
+      border-color: var(--accent-swiss);
+    }
+
+    /* Floating Toast Notification */
+    .toast-indicator {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      border: 1px solid var(--accent-swiss);
+      padding: 8px 18px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      z-index: 2000;
+      display: none;
+    }
+
+    /* ==========================================================================
+       11. RESPONSIVENESS AND MEDIA QUERIES
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .doc-sidebar {
+        display: none;
+      }
+      .doc-main {
+        padding: 32px 20px 80px;
+      }
+      .catalog-monumental-card {
+        padding: 24px;
+      }
+      .catalog-title {
+        font-size: 28px;
+      }
+      .topbar-status {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       MONUMENTAL TOP HEADER
+       ========================================================================== -->
+  <header class="doc-topbar">
+    <div class="topbar-brand header-brand">
+      <img src="../studio/baguet-icon-logo.png" alt="Baguet Icon" class="header-brand-icon" onerror="this.style.display='none'">
+      <img src="../studio/baguet-text-logo.png" alt="Baguet Typography" class="header-brand-text" onerror="this.style.display='none'">
+      <span class="mono header-brand-tag">1.0</span>
+    </div>
+
+        <!-- DOCUMENT NAVIGATION TABS (ALIGNED WITH SIDEBAR) -->
+    <nav class="topbar-doc-tabs" aria-label="Document navigation">
+      <a href="/legal/guide" class="topbar-doc-tab active" id="tab-guide">
+        <span class="mono swiss-red">[01]</span>
+        <span>TECHNICAL GUIDE</span>
+      </a>
+      <a href="/legal/terms" class="topbar-doc-tab " id="tab-terms">
+        <span class="mono swiss-red">[02]</span>
+        <span>TERMS &amp; LICENSE</span>
+      </a>
+      <a href="/legal/privacy" class="topbar-doc-tab " id="tab-privacy">
+        <span class="mono swiss-red">[03]</span>
+        <span>PRIVACY</span>
+      </a>
+      <a href="/legal/litepaper" class="topbar-doc-tab " id="tab-litepaper">
+        <span class="mono swiss-red">[04]</span>
+        <span>LITEPAPER</span>
+      </a>
+    </nav>
+
+    <!-- NEUTRAL SPACER (NO STATUS TEXT PER SPECIFICATION) -->
+    <div class="topbar-status-spacer"></div>
+
+    <div class="topbar-actions">
+      <a href="https://github.com/soilore/baguet" target="_blank" rel="noopener" class="topbar-btn">
+        [GITHUB REPO]
+      </a>
+      <a href="https://baguet.soilore.com" target="_blank" rel="noopener" class="topbar-btn">
+        [WEB PORTAL]
+      </a>
+      <button class="topbar-btn" onclick="window.print()">
+        [DOWNLOAD]
+      </button>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       MAIN STRUCTURE: SECTION INDEX + DOCUMENT ARTICLE
+       ========================================================================== -->
+  <div class="doc-container">
+
+    <!-- LEFT SIDEBAR (SECTION INDEX) -->
+    <aside class="doc-sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">
+          <span>CATALOG INDEX</span>
+          <span class="mono swiss-red">[14 SEC + 2 ANX]</span>
+        </div>
+        <div class="sidebar-search">
+          <input type="text" id="sidebar-filter-input" class="sidebar-input mono" placeholder="FILTER TECHNICAL GUIDE..." oninput="filterSidebarIndex()">
+        </div>
+      </div>
+
+      <ul class="sidebar-nav" id="sidebar-nav-list">
+        <li class="nav-item">
+          <a href="#introducao" class="nav-link active">
+            <span class="nav-code">[00]</span> Introduction &amp; Scope
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#para-quem-e" class="nav-link">
+            <span class="nav-code">[00.1]</span> Who This Guide Is For
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#o-que-faz" class="nav-link">
+            <span class="nav-code">[00.2]</span> What It Does — and Does Not Promise
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#instalacao" class="nav-link">
+            <span class="nav-code">[01]</span> Installation &amp; Distribution
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#funcoes-e-formatos" class="nav-link">
+            <span class="nav-code">[02]</span> Functions &amp; Formats (.bgt*)
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#cli" class="nav-link">
+            <span class="nav-code">[03]</span> Command-Line Interface (CLI)
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#primeiro-uso" class="nav-link">
+            <span class="nav-code">[04]</span> First Steps with Python
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#referencia-sdk" class="nav-link">
+            <span class="nav-code">[05]</span> SDK Usage Reference
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#studio" class="nav-link">
+            <span class="nav-code">[06]</span> BAGUET Studio Tutorial
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#benchmarks" class="nav-link">
+            <span class="nav-code">[07]</span> Industry Benchmarks
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#licenciamento" class="nav-link">
+            <span class="nav-code">[08]</span> Licensing &amp; BGTL1
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#atualizacao" class="nav-link">
+            <span class="nav-code">[09]</span> Updates &amp; Uninstallation
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#troubleshooting" class="nav-link">
+            <span class="nav-code">[10]</span> Troubleshooting &amp; FAQ
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#glossario" class="nav-link">
+            <span class="nav-code">[11]</span> Technical Glossary
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#anexo-a" class="nav-link">
+            <span class="nav-code">[ANX-A]</span> Python SDK Inventory
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#anexo-b" class="nav-link">
+            <span class="nav-code">[ANX-B]</span> Advanced Operations
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div><strong>INTEGRITY:</strong> SHA-256 BIT-EXACT</div>
+        <div><strong>ARCHITECTURE:</strong> 100% AIR-GAPPED</div>
+        <div><strong>SUPPORT:</strong> CONTACT@SOILORE.COM</div>
+      </div>
+    </aside>
+
+    <!-- MAIN DOCUMENTATION ARTICLE -->
+    <main class="doc-main">
+
+      <!-- ======================================================================
+           MONUMENTAL CATALOG RECORD (OPENING)
+           ====================================================================== -->
+      <article class="catalog-monumental-card reg-mark top-left bottom-right" id="introducao">
+        <div class="catalog-supertitle">
+          <span>BAGUET TECHNICAL SPECIFICATION</span>
+          <span>//</span>
+          <span>SPEC-DOC-GUIDE</span>
+          <span>//</span>
+          <span>EDITION 2026.10</span>
+        </div>
+
+        <h1 class="catalog-title">
+          BAGUET 1.0 — Technical Installation, Usage, and Operations Guide
+        </h1>
+
+        <p class="catalog-subline">
+          100% <em>lossless</em> compression and algebraic memory ecosystem engineered to execute vector search, attention, and inference directly on compressed AI data without prior decompression — eliminating up to 75% of RAM and storage overhead with exact mathematical preservation of the original bits.
+        </p>
+
+        <!-- CURATORIAL METADATA GRID -->
+        <div class="catalog-metadata-grid">
+          <div class="metadata-cell">
+            <div class="metadata-label">PROTOTYPE &amp; ENGINE</div>
+            <div class="metadata-value">BAGUET Core C-ABI 1.0</div>
+          </div>
+          <div class="metadata-cell">
+            <div class="metadata-label">NATIVE ACCELERATORS</div>
+            <div class="metadata-value">AVX2 / NEON / CUDA / MPS</div>
+          </div>
+          <div class="metadata-cell">
+            <div class="metadata-label">CRYPTO CERTIFICATION</div>
+            <div class="metadata-value">Ed25519 &amp; AES-256-SIV</div>
+          </div>
+          <div class="metadata-cell">
+            <div class="metadata-label">LICENSING</div>
+            <div class="metadata-value">Baguet EULA v1.0</div>
+          </div>
+        </div>
+
+        <!-- 3-SECOND SUMMARY -->
+        <div class="summary-box-3sec">
+          <div class="summary-box-header">
+            <span>[TECHNICAL GUIDE]</span>
+          </div>
+          <div class="summary-box-content">
+            <strong>Scope:</strong> This official production guide documents cross-platform installation (Pip, Conda, and desktop), Python SDK integration, CLI commands, BAGUET Studio operation, offline governance, and troubleshooting for BAGUET 1.0.
+          </div>
+        </div>
+
+        </article>
+
+      <!-- ======================================================================
+           SECTION: WHO THIS GUIDE IS FOR
+           ====================================================================== -->
+      <section class="doc-section" id="para-quem-e">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[AUDIENCE CURATION]</div>
+            <h2 class="section-heading">Who This Guide Is For</h2>
+          </div>
+          <div class="section-acc-num">SEC.CAT-00.1</div>
+        </div>
+
+        <ul class="catalog-list">
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[01]</span>
+            <div>
+              <strong>Product managers and teams:</strong> understand the problems BAGUET solves, the unconditional zero lock-in guarantee, and how to evaluate real infrastructure savings.
+            </div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[02]</span>
+            <div>
+              <strong>Studio users:</strong> operate each of the 5 visual interface halls with ease, learn productivity shortcuts, and safely run audits, compressions, and verifications.
+            </div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[03]</span>
+            <div>
+              <strong>Software and AI engineers:</strong> integrate the <code>core</code>, <code>ai</code>, <code>media</code>, <code>license</code>, and <code>studio</code> namespaces into your data pipelines and tensor models.
+            </div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[04]</span>
+            <div>
+              <strong>Infrastructure operators and SecOps:</strong> install verified packages, configure offline cryptographic licenses, and diagnose incidents without compromising credentials.
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ======================================================================
+           SECTION: WHAT BAGUET DOES — AND DOES NOT PROMISE
+           ====================================================================== -->
+      <section class="doc-section" id="o-que-faz">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[MATHEMATICAL SCOPE &amp; LIMITS]</div>
+            <h2 class="section-heading">What BAGUET Does — and Does Not Promise</h2>
+          </div>
+          <div class="section-acc-num">SEC.CAT-00.2</div>
+        </div>
+
+        <p>BAGUET provides:</p>
+
+        <ul class="catalog-list">
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[+]</span>
+            <div>universal byte compression and restoration with a mathematical guarantee of bit-exact integrity via SHA-256;</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[+]</span>
+            <div>direct execution on compressed data (<em>Compute-on-Compressed-Data</em>), including LLM KV cache, RAG embeddings, weight matrices, and differential checkpoints;</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[+]</span>
+            <div>dedicated lossless paths for structured audio, image, and video formats;</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[+]</span>
+            <div>indexed containers for <em>O(1)</em> record access and a multi-block parallel streaming engine;</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[+]</span>
+            <div>offline cryptographic license governance (<code>Ed25519</code>), forensic receipts, and local ROI auditing tools;</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[+]</span>
+            <div>a local interactive visual interface called <strong>BAGUET Studio</strong>.</div>
+          </li>
+        </ul>
+
+        <div class="lab-plate lab-plate-note">
+          <div class="lab-plate-header">
+            <span class="lab-plate-tag">FORMAL DEFINITION</span>
+            <span>STRICT LOSSLESS &amp; INFORMATION THEORY LIMITS</span>
+          </div>
+          <div class="lab-plate-content">
+            The <strong>lossless</strong> designation applies strictly to operations that preserve the full integrity of the original data and whose restoration reproduces the exact same bit sequence. Certain progressive modes expose lower-precision base layers for fast startup or preview; these layers are partial, and exact refinement remains accessible on demand. As with any information-theoretic system, high-entropy or already-compressed data may incur a small header overhead.
+          </div>
+        </div>
+
+        <p>
+          BAGUET does not replace a language or vision model, nor does it perform full neural network training on its own. It serves as a high-efficiency substrate for storing and computing over tensor and binary representations.
+        </p>
+
+        <!-- VISUAL DIAGRAM 1: SUBSTRATE ARCHITECTURE SCHEMATIC -->
+        <div class="diagram-instrument-frame reg-mark top-left bottom-right">
+          <div class="diagram-bezel">
+            <span class="diagram-title">ARCHITECTURAL LAYER SCHEMATIC // ALGEBRAIC SUBSTRATE</span>
+            <span class="mono">[ZERO-DECOMPRESSION ARCHITECTURE]</span>
+          </div>
+          <div class="ascii-schematic-box">
++-------------------------------------------------------------------------------------------------+
+|                       APPLICATION LAYER (LLM / RAG / TENSOR MODELS)                             |
+|                 PyTorch, vLLM, TensorRT, Hugging Face, FAISS, Milvus, Qdrant                    |
++-------------------------------------------------------------------------------------------------+
+                                                |
+                                                v
++-------------------------------------------------------------------------------------------------+
+|               BAGUET ALGEBRAIC SUBSTRATE (COMPUTE-ON-COMPRESSED-DATA KERNEL)                    |
+|   • Sub-linear Top-K Vector Search             • Flash-SDPA Attention on Compressed KV Cache    |
+|   • Direct Compressed Linear (CUDA / MPS)      • Reversible Differential Checkpoints (BGTD6)    |
+|   • Virtual Slab Pool O(1)                     • Native SIMD Accelerators (AVX2 / NEON)         |
++-------------------------------------------------------------------------------------------------+
+                                                |
+                                                v
++-------------------------------------------------------------------------------------------------+
+|                         LOCAL HARDWARE &amp; AIR-GAPPED INFRASTRUCTURE                              |
+|         System RAM / VRAM, NVIDIA CUDA GPUs, Apple Silicon (MPS), x86_64 / ARM64 CPUs           |
++-------------------------------------------------------------------------------------------------+</div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SECTION 1: INSTALLATION AND DISTRIBUTION CHANNELS
+           ====================================================================== -->
+      <section class="doc-section" id="instalacao">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[PROVISIONING CHANNEL]</div>
+            <h2 class="section-heading">1. Installation and Distribution Channels</h2>
+          </div>
+          <div class="section-acc-num">SEC.CAT-01</div>
+        </div>
+
+        <h3 class="subsection-heading">System Requirements</h3>
+        <ul class="catalog-list">
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[SYS]</span>
+            <div><strong>Python:</strong> Version <strong>3.10 or higher</strong> (required for type compliance and native C-ABI buffers).</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[REQ]</span>
+            <div><strong>Runtime Dependencies:</strong> <code>numpy &gt;= 1.24</code> and <code>cryptography &gt;= 41</code>.</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[OPT]</span>
+            <div><strong>Optional Dependencies:</strong> <code>torch &gt;= 2.1</code> and <code>ml_dtypes &gt;= 0.3</code> (required only for direct PyTorch tensor integration and BFloat16 support).</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[ENV]</span>
+            <div><strong>Supported Environments:</strong> macOS (Apple Silicon <code>arm64</code> and Intel <code>x86_64</code>), Linux (<code>glibc &gt;= 2.31</code>, <code>x86_64</code> and <code>aarch64</code>), and Windows 10/11 (64-bit x64).</div>
+          </li>
+        </ul>
+
+        <h3 class="subsection-heading">1.1 Installation via Pip (Python Package Index)</h3>
+        <p>To install the official distribution with the native engine, CLI, and BAGUET Studio:</p>
+
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">CONSOLE // LINUX &amp; macOS BASH</span>
+              <span class="terminal-lang-badge">bash</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-bash">python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install baguet</code></pre>
+        </div>
+
+        <p>On Windows (PowerShell):</p>
+
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">CONSOLE // WINDOWS POWERSHELL</span>
+              <span class="terminal-lang-badge">powershell</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-powershell">py -3.10 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install baguet</code></pre>
+        </div>
+
+        <p class="tertiary-heading">Installation with optional <strong>PyTorch</strong> support:</p>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">CONSOLE // PYTORCH EXTRA</span>
+              <span class="terminal-lang-badge">bash</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-bash">python -m pip install "baguet[torch]"</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">1.2 Installation via Conda / Mamba Ecosystem</h3>
+        <p>For data science workstations and enterprise clusters managed via Conda:</p>
+
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">CONSOLE // CONDA CHANNEL</span>
+              <span class="terminal-lang-badge">bash</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-bash"># Create dedicated environment
+conda create -n baguet-env python=3.10 -y
+conda activate baguet-env
+
+# Install from the official Soilore Conda channel
+conda install -c soilore baguet</code></pre>
+        </div>
+
+        <p class="text-muted mono" style="font-size: 12px; margin-top: -12px; margin-bottom: 24px;">
+          <em>(Distribution note: the packaging recipe automatically provisions binary dependencies <code>numpy &gt;= 1.24</code> and <code>cryptography &gt;= 41</code>, registering the package under the canonical identifier <code>baguet</code> with executable aliases <code>baguet</code> and <code>baguet-studio</code>.)</em>
+        </p>
+
+        <h3 class="subsection-heading">1.3 Desktop Installers and Operating System Integration</h3>
+        <p>For users who prefer to use BAGUET Studio integrated into their operating system without managing virtual environments from the terminal:</p>
+
+        <ul class="catalog-list">
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[OSX]</span>
+            <div><strong>macOS Universal:</strong> <code>.dmg</code> package compatible with Apple Silicon (M1/M2/M3/M4) and Intel, including a Finder Quick Action.</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[WIN]</span>
+            <div><strong>Windows x64:</strong> executable installer with Windows Explorer context menu integration.</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[LNX]</span>
+            <div><strong>Linux:</strong> AppImage package / XDG-compliant <code>.desktop</code> entry.</div>
+          </li>
+        </ul>
+
+        <p>If you have already installed the package via Pip or Conda, generate the operating system right-click integration files and shortcuts by running:</p>
+
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">CONSOLE // DESKTOP PROVISIONING</span>
+              <span class="terminal-lang-badge">bash</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-bash"># Install OS desktop context-menu integration &amp; Baguet.app launcher
+baguet install-desktop
+
+# Export portable desktop integration files to a custom folder
+baguet install-desktop --target-dir ./baguet-integration
+
+# Run 1-click Finder / File Explorer action directly from terminal
+baguet desktop-action ./my_file.csv --mode auto</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">1.4 Verify Installation</h3>
+        <p>Verify that the SDK and native core are operational:</p>
+
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">CONSOLE // OPERATIONAL CHECK</span>
+              <span class="terminal-lang-badge">bash</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-bash">python -c "from baguet_sdk import core; engine = core.BaguetEngine(); print('BAGUET ready')"
+baguet self-test</code></pre>
+        </div>
+
+        <p>
+          The engine loads the Rust-compiled backend by default, enabling SIMD acceleration via <code>AVX2/FMA</code> on <code>x86_64</code> processors or <code>NEON</code> on <code>ARM64</code> architectures. The <code>self-test</code> suite runs a deterministic battery validating all cryptographic and tensor subsystems in milliseconds.
+        </p>
+      </section>      <!-- ======================================================================
+           SECTION 2: FUNCTIONS AND FORMATS
+           ====================================================================== -->
+      <section class="doc-section" id="funcoes-e-formatos">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[CONTAINER TAXONOMY]</div>
+            <h2 class="section-heading">2. Functions and Formats</h2>
+          </div>
+          <div class="section-acc-num">SEC.CAT-02</div>
+        </div>
+
+        <h3 class="subsection-heading">SDK Namespaces Overview</h3>
+        <div class="table-responsive-frame">
+          <table class="swiss-table">
+            <thead>
+              <tr>
+                <th>Domain</th>
+                <th>What It Solves</th>
+                <th>Namespace</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Bytes, files, and inspection</strong></td>
+                <td>Compress, restore, manage indexed vaults, stream, and inspect containers</td>
+                <td class="mono">baguet_sdk.core</td>
+              </tr>
+              <tr>
+                <td><strong>Artificial Intelligence</strong></td>
+                <td>KV cache, embeddings, Top-K search, Flash-SDPA attention, weights, checkpoints, progressive tensors, and ranks</td>
+                <td class="mono">baguet_sdk.ai</td>
+              </tr>
+              <tr>
+                <td><strong>Multimedia and Transcoding</strong></td>
+                <td>RGB images, PCM16 audio, 3D video, and bit-exact reversal of supported formats</td>
+                <td class="mono">baguet_sdk.media</td>
+              </tr>
+              <tr>
+                <td><strong>Licensing and Governance</strong></td>
+                <td>Offline BGTL1 license validation, Ed25519 audit receipts, and update manifests</td>
+                <td class="mono">baguet_sdk.license</td>
+              </tr>
+              <tr>
+                <td><strong>Interface and Local Operation</strong></td>
+                <td>Studio server, forensic ROI calculation, internationalization, and desktop shortcuts</td>
+                <td class="mono">baguet_sdk.studio</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subsection-heading">Catalog of Official Extensions</h3>
+        <div class="table-responsive-frame">
+          <table class="swiss-table">
+            <thead>
+              <tr>
+                <th>Extension</th>
+                <th class="td-center">Magic Identifier</th>
+                <th>Primary Use</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono td-highlight">.bgt</td>
+                <td class="mono td-center">BGT...</td>
+                <td>Universal packet for any data stream or individual files</td>
+              </tr>
+              <tr>
+                <td class="mono td-highlight">.bgts</td>
+                <td class="mono td-center">BGTS5\x02</td>
+                <td>Parallel block container with per-frame CRC32 for large files</td>
+              </tr>
+              <tr>
+                <td class="mono td-highlight">.bgtv</td>
+                <td class="mono td-center">BGTV5\x03</td>
+                <td>Object vault (Slab Pool) with <em>O(1)</em> random retrieval</td>
+              </tr>
+              <tr>
+                <td class="mono td-highlight">.bgtt</td>
+                <td class="mono td-center">BGTT6\x01</td>
+                <td>Indexed tensor catalog with selective zero-copy <code>mmap</code> extraction</td>
+              </tr>
+              <tr>
+                <td class="mono td-highlight">.bgtd</td>
+                <td class="mono td-center">BGTD6\x01</td>
+                <td>Reversible differential checkpoint against reference weights (fine-tuning / LoRA)</td>
+              </tr>
+              <tr>
+                <td class="mono td-highlight">.bgtp</td>
+                <td class="mono td-center">BGTP6\x01</td>
+                <td>Progressive tensor (fast-startup base stream + exact residual)</td>
+              </tr>
+              <tr>
+                <td class="mono td-highlight">.bgtu</td>
+                <td class="mono td-center">BGTU6\x01</td>
+                <td>Reversible transcoding of pre-compressed formats (PNG, WAV, NPY, gzip, zlib)</td>
+              </tr>
+              <tr>
+                <td class="mono td-highlight">.bgtpr</td>
+                <td class="mono td-center">BGTPR6</td>
+                <td>Trained domain prior dictionary for compacting repetitive patterns</td>
+              </tr>
+              <tr>
+                <td class="mono td-highlight">.bgttile</td>
+                <td class="mono td-center">BGTTILE1</td>
+                <td>Matrix with 2D spatial tile partitioning</td>
+              </tr>
+              <tr>
+                <td class="mono td-highlight">.bgt.html</td>
+                <td class="mono td-center">BAGUET-SHAREABLE-V1</td>
+                <td>Offline shareable HTML viewer envelope bundling a <code>.bgt</code> packet with SHA-256 tamper verification</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SECTION 3: COMMAND-LINE INTERFACE (CLI)
+           ====================================================================== -->
+      <section class="doc-section" id="cli">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[TERMINAL UTILITY]</div>
+            <h2 class="section-heading">3. Command-Line Interface (CLI)</h2>
+          </div>
+          <div class="section-acc-num">SEC.CAT-03</div>
+        </div>
+
+        <p>Run <code>baguet --help</code> or <code>baguet &lt;subcommand&gt; --help</code> (for example, <code>baguet compress --help</code>) to inspect all available options. Every operational subcommand outputs latency telemetry (<code>ms</code>) and throughput (<code>MB/s</code>).</p>
+
+        <h3 class="subsection-heading">3.1 Fundamental File &amp; Directory Operations</h3>
+        <p><code>baguet compress</code> accepts both individual files and entire directories (automatically preserving structure safely without symlinks) and seamlessly auto-routes payloads exceeding <code>64 MiB</code> to parallel multi-chunk streaming (<code>.bgts</code>). <code>baguet decompress</code> auto-detects both <code>.bgt</code> and <code>.bgts</code> containers.</p>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">CLI // FUNDAMENTAL OPERATIONS</span>
+              <span class="terminal-lang-badge">bash</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-bash"># Compress file or directory to .bgt (inputs &gt;64 MiB auto-route to .bgts streaming)
+baguet compress input.bin output.bgt
+baguet compress ./project_dir project_dir.bgt
+
+# Decompress with SHA-256 hash verification (auto-detects .bgt, .bgts, and directories)
+baguet decompress output.bgt restored.bin
+baguet decompress project_dir.bgt ./project_dir_restored
+
+# Inspect O(1) header of any Baguet file (returns clean metrics, SHA-256 &amp; encryption status)
+baguet info output.bgt
+
+# Wrap a .bgt container inside a tamper-checked offline .bgt.html viewer envelope for sharing
+baguet compress input.bin output.bgt.html --shareable
+baguet decompress output.bgt.html restored.bin</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">3.2 Fast Mode and Forensic Receipt</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">CLI // FAST PIPELINE &amp; CERTIFICATES</span>
+              <span class="terminal-lang-badge">bash</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-bash"># Fast mode for high-throughput pipelines (requires Pro+)
+baguet compress input.bin output.bgt --fast-mode
+
+# Compress and issue a signed forensic receipt (.baguet.receipt.json)
+baguet compress input.bin output.bgt --receipt
+
+# Verify authenticity and round-trip integrity of a receipt
+baguet verify-receipt output.bgt.baguet.receipt.json --input-file input.bin --packet-file output.bgt</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">3.3 Reversible Multimedia Transcoding (<code>BGTU6</code>)</h3>
+        <p>
+          The transcoder analyzes and reorganizes pre-compressed containers and media streams (RGBA, Grayscale, Palette, and RGB PNGs without external image dependencies, PCM16 WAV/FLAC audio, NPY arrays, PDF, JPEG, MP4/MOV, and <code>.gz</code> / <code>.zlib</code> streams) into <code>.bgtu</code> containers with bit-exact restoration:
+        </p>
+
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">CLI // BGTU6 TRANSCODING</span>
+              <span class="terminal-lang-badge">bash</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-bash">baguet transcode document.png document.bgtu
+baguet untranscode document.bgtu restored.png --reconstruct-container</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">3.4 Domain Prior, Object Vault (Slab), and Streaming</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">CLI // PRIOR, SLAB &amp; STREAMING</span>
+              <span class="terminal-lang-badge">bash</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-bash"># Train contextual prior from sample files or a directory (requires Growth+)
+baguet train-prior domain.bgtpr sample1.txt sample2.txt
+baguet train-prior domain.bgtpr ./logs_dir
+
+# Insert, list, extract, compact, and delete inside a Slab vault (.bgtv) in O(1)
+baguet slab-put vault.bgtv "document/1" input.txt
+baguet slab-put vault.bgtv "bundle/dir" ./sample_dir
+baguet slab-list vault.bgtv --json
+baguet slab-get vault.bgtv "document/1" restored.txt
+baguet slab-compact vault.bgtv
+baguet slab-delete vault.bgtv "document/1"
+
+# Encrypt entire .bgtv manifest (BGTV5) optionally combined with a Custom Prior
+baguet slab-put secure-vault.bgtv "document/1" input.txt --encrypt-vault --key "$BAGUET_KEY" --prior domain.bgtpr
+baguet slab-get secure-vault.bgtv "document/1" restored.txt --key "$BAGUET_KEY" --prior domain.bgtpr
+
+# Parallel streaming of large files &amp; directories (workers enforced by active tier: 2 Community, 16 Pro, 64 Growth/Ent)
+baguet stream-compress large-file.bin large-file.bgts --chunk-size 4194304 --workers 2
+baguet stream-decompress large-file.bgts restored.bin --workers 2</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">3.5 Authenticated Encryption (<code>BGT-AE</code> / <code>AES-256-SIV</code>) &amp; Combined Prior</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">CLI // BGT-AE AUTHENTICATED ENCRYPTION</span>
+              <span class="terminal-lang-badge">bash</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-bash"># Compress protected with a 256-bit symmetric key (and optional custom .bgtpr dictionary)
+baguet compress data.csv vault.bgt --key "your-production-secret-key"
+baguet compress data.csv vault-prior.bgt --prior domain.bgtpr --key "your-production-secret-key"
+
+# Decompress requiring authentication (always free &amp; unrestricted on any tier)
+baguet decompress vault.bgt restored.csv --key "your-production-secret-key"
+baguet decompress vault-prior.bgt restored.csv --prior domain.bgtpr --key "your-production-secret-key"
+
+# Enable strict production mode (rejects legacy or unkeyed formats)
+baguet compress data.csv vault.bgt --key "your-production-secret-key" --production</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">3.6 AI Kernels Benchmark &amp; Tensor CLI (<code>ai-bench</code>, <code>tensor-*</code>)</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">CLI // HALL 04 AI KERNELS &amp; TENSORS</span>
+              <span class="terminal-lang-badge">bash</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-bash"># Run Compute-on-Compressed AI benchmarks (RAG Top-K, Flash-SDPA, Linear, Progressive BGTP6, Delta BGTD6)
+baguet ai-bench --profile rag_sketch_pruning --size-mib 0.25
+baguet ai-bench --profile all --size-mib 0.25 --json
+
+# Lossless tensor compression &amp; restoration for .npy arrays and .npz checkpoints
+baguet tensor-compress weights.npy weights.bgt --mode kv
+baguet tensor-decompress weights.bgt weights_restored.npy</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">3.7 ROI Audit, Licenses &amp; Verification</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">CLI // AUDIT, LICENSES &amp; MAINTENANCE</span>
+              <span class="terminal-lang-badge">bash</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-bash"># Deterministic reduction audit and savings projection
+baguet roi-audit ./dataset --scale-tb 10.0 --json
+
+# Check active license status or activate an offline BGTL1 token
+baguet license status
+baguet license activate "$BAGUET_LICENSE_TOKEN" --email user@company.com
+
+# Run deterministic self-test battery and inspect concise version / manifest
+baguet self-test
+baguet version
+baguet version --manifest
+
+# Check for signed official updates, upgrade via pip/conda, or verify offline manifests
+baguet update --check
+baguet update
+baguet verify-update package.bgtupd</code></pre>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SECTION 4: FIRST STEPS WITH PYTHON
+           ====================================================================== -->
+      <section class="doc-section" id="primeiro-uso">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[SDK INITIALIZATION]</div>
+            <h2 class="section-heading">4. First Steps with Python</h2>
+          </div>
+          <div class="section-acc-num">SEC.CAT-04</div>
+        </div>
+
+        <p>
+          The public <code>baguet_sdk</code> facade exposes five structured namespaces: <code>core</code>, <code>ai</code>, <code>media</code>, <code>license</code>, and <code>studio</code>. The example below demonstrates compression and restoration with integrity verification:
+        </p>
+
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // FUNDAMENTAL EXAMPLE</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">from baguet_sdk import core
+
+engine = core.BaguetEngine()
+original = b"Sample data for first use of BAGUET. " * 2
+
+packet, useful_bits = engine.compress_bytes(original)
+restored = engine.decompress_bytes(packet)
+
+assert restored == original
+print(f"Input: {len(original)} B; packet: {len(packet)} B; useful bits: {useful_bits}")</code></pre>
+        </div>
+
+        <p>
+          <code>compress_bytes</code> returns a tuple: the compressed binary packet and the number of encoded useful bits. <code>decompress_bytes</code> returns the exact restored bytes. Creating a single <code>BaguetEngine</code> instance is recommended to share settings, licenses, and limits across your application.
+        </p>
+
+        <p>The namespace also supports direct functional calls by passing <code>engine=engine</code>:</p>
+
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // DIRECT FUNCTIONAL CALL</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">from baguet_sdk import core
+
+engine = core.BaguetEngine()
+packet, bits = core.compress_bytes(b"sample", engine=engine)
+restored = core.decompress_bytes(packet, engine=engine)</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">BAGUET Exception Hierarchy</h3>
+        <ul class="catalog-list">
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[EXC]</span>
+            <div><code>BaguetError</code>: base class for protocol operational exceptions.</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[WARN]</span>
+            <div><code>BaguetContingencyWarning</code>: warning emitted when a non-fatal contingency occurs.</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[FAIL]</span>
+            <div><code>BaguetIntegrityError</code>: raised when a packet is malformed, truncated, or has a mismatched SHA-256 hash (<em>fail-closed</em>).</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[SEC]</span>
+            <div><code>BaguetSecurityError</code>: raised when a security policy, BGT-AE key, or license is violated.</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[PRIOR]</span>
+            <div><code>BaguetPriorMismatchError</code>: the supplied domain prior differs from the one required by the file.</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[NOTF]</span>
+            <div><code>BaguetNotFoundError</code>: the requested record or key does not exist in the container (compatible with <code>KeyError</code>).</div>
+          </li>
+        </ul>
+      </section>
+
+
+
+      <!-- ======================================================================
+           SECTION 5: SDK USAGE REFERENCE
+           ====================================================================== -->
+      <section class="doc-section" id="referencia-sdk">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[ENGINEERING REFERENCE]</div>
+            <h2 class="section-heading">5. SDK Usage Reference</h2>
+          </div>
+          <div class="section-acc-num">SEC.CAT-05</div>
+        </div>
+
+        <h3 class="subsection-heading">5.1 Bytes and O(1) Header Inspection</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // CORE BYTES &amp; HEADERS</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">from baguet_sdk import core
+
+engine = core.BaguetEngine()
+raw = b"production content for archiving"
+packet, bit_count = engine.compress_bytes(raw)
+assert engine.decompress_bytes(packet) == raw</code></pre>
+        </div>
+
+        <p>To inspect metadata of any container in <em>O(1)</em> time without decompressing its contents:</p>
+
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // O(1) HEADER INSPECTION</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">from baguet_sdk import core
+
+# Create a sample container for immediate inspection
+packet, _ = core.compress_bytes(b"BAGUET engine telemetry data")
+with open("archive.bgt", "wb") as f:
+    f.write(packet)
+
+info = core.inspect_file_info("archive.bgt")
+print(f"Format: {info.get('container')} | Accelerator: {info.get('accelerator')}")</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">5.2 AI: Tensors and KV Cache</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // KV CACHE COMPRESSION</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">import numpy as np
+from baguet_sdk import core, ai
+
+engine = core.BaguetEngine()
+kv = np.arange(2 * 8 * 16, dtype=np.float16).reshape(2, 8, 16)
+
+packet, bits = ai.compress_kv_cache(kv, engine=engine)
+restored = ai.decompress_kv_cache(packet, engine=engine)
+
+assert restored.shape == kv.shape
+assert restored.dtype == kv.dtype
+assert restored.tobytes() == kv.tobytes()</code></pre>
+        </div>
+
+        <!-- DIAGRAM 2: DIRECT EXECUTION PIPELINE -->
+        <div class="diagram-instrument-frame reg-mark top-left bottom-right">
+          <div class="diagram-bezel">
+            <span class="diagram-title">DIRECT EXECUTION PIPELINE // COMPUTE-ON-COMPRESSED-DATA</span>
+            <span class="mono">[ZERO-UNPACK EXECUTION]</span>
+          </div>
+          <div class="ascii-schematic-box">
+INPUT TENSOR (FP16 / BF16 / FP32): [ Weight Matrix / KV-Cache / Embedding Vectors ]
+                                                |
+                                                v
++-------------------------------------------------------------------------------------------------+
+| BAGUET ALGEBRAIC CONTAINER (.BGT / .BGTT / .BGTP):                                              |
+| • Independent-Block Structural Indexing         • Built-in SHA-256 Cryptographic Verification   |
+| • 100% Bit-Exact Full Preservation              • Zero-Copy Direct Access via Memory Mapping    |
++-------------------------------------------------------------------------------------------------+
+                                                |
+                                                v
+Top-K Search, Flash-SDPA Attention, and Linear Projection kernels (CPU / CUDA / Apple MPS) operate
+directly on compressed blocks without requiring full decompression!</div>
+        </div>
+
+        <h3 class="subsection-heading">5.3 AI: Embeddings and Sub-Linear Top-K Search</h3>
+        <p>
+          To ensure alignment with the SIMD vector registers of the search engine, embedding matrices for search and sketch indexing must be created in <code>np.float16</code> or <code>bfloat16</code>:
+        </p>
+
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // SUB-LINEAR VECTOR TOP-K</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">import numpy as np
+from baguet_sdk import core, ai
+
+engine = core.BaguetEngine()
+# FP16 Embeddings (128 vectors of 32 dimensions)
+embeddings = np.random.default_rng(7).normal(size=(128, 32)).astype(np.float16)
+query = np.random.default_rng(8).normal(size=(32,)).astype(np.float32)
+
+packed, _ = ai.compress_embeddings(embeddings, engine=engine)
+restored = ai.decompress_embeddings(packed, engine=engine)
+assert np.array_equal(restored, embeddings)
+
+# 1. Direct top-k vector search over compressed data
+indices, scores = ai.search_compressed_embeddings_topk(
+    packed, query, k=5, metric="dot", engine=engine
+)
+
+# 2. Sketch index construction and direct sub-linear search
+sketch = ai.build_embedding_sketch_index(packed, block_size=16, engine=engine)
+pruned_indices, pruned_scores = ai.query_compressed_embeddings_topk(
+    packed, query, k=5, metric="dot", sketch_index=sketch, engine=engine
+)</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">5.4 AI: Compressed KV Attention and Offloader</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // DIRECT KV ATTENTION</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">import numpy as np
+from baguet_sdk import core, ai
+
+engine = core.BaguetEngine()
+keys = np.ones((1, 8, 16), dtype=np.float16)
+values = np.arange(1 * 8 * 16, dtype=np.float16).reshape(1, 8, 16)
+query = np.ones((1, 16), dtype=np.float32)
+
+key_packet, _ = engine.compress_kv_cache(keys)
+value_packet, _ = engine.compress_kv_cache(values)
+
+context, weights = ai.compressed_kv_attention_forward(
+    key_packet, value_packet, query, engine=engine
+)</code></pre>
+        </div>
+
+        <p>To manage historical context blocks with on-demand intermediate storage:</p>
+
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // KV CACHE OFFLOADER</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">import numpy as np
+from baguet_sdk import core, ai
+
+engine = core.BaguetEngine()
+offloader = ai.BaguetKVCacheOffloader(engine=engine)
+offloader.put_block(0, np.ones((8, 16), dtype=np.float16), np.ones((8, 16), dtype=np.float16))
+keys, values = offloader.get_block(0)
+context, weights = offloader.attention_on_offloaded_blocks(
+    [0], np.ones((16,), dtype=np.float32)
+)</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">5.5 AI: Compressed Linear Layers</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // NUMPY LINEAR LAYER</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">import numpy as np
+from baguet_sdk import ai, core
+
+engine = core.BaguetEngine()
+weights = np.arange(64 * 64, dtype=np.float16).reshape(64, 64)
+bias = np.zeros(64, dtype=np.float32)
+x = np.ones((64,), dtype=np.float32)
+
+layer = ai.BaguetCompressedLinear.from_numpy(weights, bias, engine=engine)
+y = layer.forward(x, full_precision=True)
+report = layer.memory_footprint_report()
+print(f"Memory reduction: {report['reduction_pct']:.1f}%")</code></pre>
+        </div>
+
+        <p>With PyTorch (when the <code>[torch]</code> extra is installed):</p>
+
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // PYTORCH LINEAR MODULE</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">import torch
+from baguet_sdk import ai, core
+
+engine = core.BaguetEngine()
+torch_linear = torch.nn.Linear(3, 4).eval()
+# Native execution support on accelerators (CUDA and Apple Silicon MPS)
+layer = ai.BaguetCompressedLinear.from_torch(torch_linear, engine=engine)
+# When processing tensors on an accelerated device, executes directly with GPU cache
+y = layer(torch.ones((1, 3), dtype=torch.float32))</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">5.6 AI: SafeTensors, Delta, and Progressive Tensors</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // SAFETENSORS &amp; DELTA CHECKPOINT</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">import numpy as np
+from baguet_sdk import core, ai
+
+engine = core.BaguetEngine()
+base = {"layer.weight": np.zeros((4, 4), dtype=np.float32)}
+updated = {"layer.weight": np.ones((4, 4), dtype=np.float32)}
+
+# Dictionary packing
+archive, _ = ai.compress_safetensors_dict(updated, engine=engine)
+all_tensors = ai.decompress_safetensors_dict(archive, engine=engine)
+
+# Reversible differential checkpoint (BGTD6)
+delta, metadata = ai.compress_safetensors_delta(updated, base, engine=engine)
+reconstructed = ai.decompress_safetensors_delta(delta, base, engine=engine)
+
+# Progressive tensor (BGTP6)
+progressive, progressive_metadata = engine.compress_tensor_progressive(
+    updated["layer.weight"]
+)
+preview = engine.decompress_tensor_progressive(progressive, full_precision=False)
+exact = engine.decompress_tensor_progressive(progressive, full_precision=True)
+assert np.array_equal(exact, updated["layer.weight"])</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">5.7 AI: Ranks and Reconstruction</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // SURPRISAL RANKS</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">from baguet_sdk import core
+
+engine = core.BaguetEngine()
+ranks, zero_ratio = engine.extract_surprisal_ranks(b"structured telemetry text")
+restored_bytes = engine.reconstruct_from_ranks(ranks)
+assert restored_bytes == b"structured telemetry text"</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">5.8 Multimedia and Transcoding</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // STRUCTURED MULTIMEDIA</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">import numpy as np
+from baguet_sdk import core, media
+
+engine = core.BaguetEngine()
+
+# 24-bit RGB image
+image = np.zeros((32, 48, 3), dtype=np.uint8)
+packet_img, _ = media.compress_image_rgb(image, engine=engine)
+assert np.array_equal(image, media.decompress_image_rgb(packet_img, engine=engine))
+
+# PCM16 audio
+samples = np.zeros((16_000,), dtype=np.int16)
+packet_aud, _ = media.compress_audio_pcm16(samples, engine=engine)
+assert np.array_equal(samples, media.decompress_audio_pcm16(packet_aud, engine=engine))
+
+# 3D volumetric video (T, H, W)
+video = np.zeros((4, 16, 16), dtype=np.uint8)
+packet_vid, _ = media.compress_video_3d(video, engine=engine)
+assert np.array_equal(video, media.decompress_video_3d(packet_vid, engine=engine))</code></pre>
+        </div>
+
+        <p>Reversible container transcoding:</p>
+
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // BGTU6 TRANSCODING</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">import gzip
+from baguet_sdk import core, media
+
+engine = core.BaguetEngine()
+raw_data = b"archived log content"
+source_container = gzip.compress(raw_data)
+packet, metadata = media.transcode_compressed(source_container, engine=engine)
+
+# Reconstruct container with bit-exact decompression on the original data
+restored_container = media.untranscode_compressed(
+    packet, reconstruct_container=True, engine=engine
+)
+assert gzip.decompress(restored_container) == raw_data
+
+# Or extract the uncompressed raw payload directly
+restored_raw = media.untranscode_compressed(
+    packet, reconstruct_container=False, engine=engine
+)
+assert bytes(restored_raw) == raw_data</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">5.9 Domain Prior</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // PRIOR TRAINING</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">from baguet_sdk import core
+
+corpus = [
+    b"event=login status=ok",
+    b"event=logout status=ok",
+]
+prior = core.BaguetPriorTrainer().fit(corpus)
+engine_with_prior = core.BaguetEngine(prior=prior)
+packet, _ = engine_with_prior.compress_bytes(corpus[0])
+assert engine_with_prior.decompress_bytes(packet) == corpus[0]</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">5.10 Object Vault (Slab) and Streaming</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // O(1) SLAB VAULT</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">from baguet_sdk import core
+
+engine = core.BaguetEngine()
+pool = core.BaguetVirtualSlabPool(engine)
+pool.put_file("model/layer0", b"sample weights")
+assert pool.get_file("model/layer0") == b"sample weights"
+pool.save_to_disk("archive.bgtv")</code></pre>
+        </div>
+
+        <p>Streaming for large files with bounded memory consumption:</p>
+
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // MULTI-THREAD STREAMING ENGINE</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">from pathlib import Path
+from baguet_sdk import core
+
+engine = core.BaguetEngine()
+stream = core.BaguetStreamEngine(engine)
+
+# Sample file for streaming test
+Path("input.bin").write_bytes(b"STREAMING-DATA-BLOCK-" * 1000)
+
+stats = stream.compress_stream(
+    "input.bin", "input.bgts", chunk_size=4 * 1024 * 1024, max_workers=4
+)
+restored_stats = stream.decompress_stream("input.bgts", "restored.bin")
+assert Path("restored.bin").read_bytes() == Path("input.bin").read_bytes()</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">5.11 Licenses and Forensic Receipts</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // ED25519 CRYPTOGRAPHIC RECEIPT</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">from baguet_sdk import core, license, studio
+
+engine = core.BaguetEngine()
+raw = b"audit data"
+packet, _ = engine.compress_bytes(raw)
+restored = engine.decompress_bytes(packet)
+
+# Issuance and verification of forensic receipt
+receipt = license.BaguetCryptographicReceipt.create(raw, packet, restored)
+assert license.BaguetCryptographicReceipt.verify_receipt(receipt)</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">5.12 Forensic ROI Audit</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // FORENSIC ROI AUDIT</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">from pathlib import Path
+from baguet_sdk import core, studio
+
+engine = core.BaguetEngine()
+
+# Prepare local sample directory for audit
+data_dir = Path("./data")
+data_dir.mkdir(exist_ok=True)
+(data_dir / "sample.log").write_text("Telemetry record " * 100, encoding="utf-8")
+
+report = studio.audit_roi(
+    engine,
+    data_dir,
+    scale_projection_tb=10.0,
+    cloud_storage_cost_per_gb_month=0.023,
+    ram_vram_cost_per_gb_month=6.50,
+)
+print(f"Files: {report['files_scanned']} | Reduction: {report['baguet_savings_pct']:.1f}%")</code></pre>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SECTION 6: COMPLETE BAGUET STUDIO TUTORIAL
+           ====================================================================== -->
+      <section class="doc-section" id="studio">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[LOCAL VISUAL INTERFACE]</div>
+            <h2 class="section-heading">6. Complete BAGUET Studio Tutorial</h2>
+          </div>
+          <div class="section-acc-num">SEC.CAT-06</div>
+        </div>
+
+        <p>
+          <strong>BAGUET Studio</strong> is the ecosystem's native visual interface, operating as a secure local web console over <strong>loopback</strong> (<code>127.0.0.1</code>). It removes intermediaries and lets you control every engine capability directly.
+        </p>
+
+        <!-- DIAGRAM 3: FLOOR PLAN OF THE 5 EXHIBITION HALLS -->
+        <div class="diagram-instrument-frame reg-mark top-left bottom-right">
+          <div class="diagram-bezel">
+            <span class="diagram-title">CONSOLE ARCHITECTURE // 5 HALLS + SETTINGS / TOOLS</span>
+            <span class="mono">[STUDIO MODULES]</span>
+          </div>
+          <div class="ascii-schematic-box">
++---------------------+---------------------+---------------------+---------------------+---------------------+
+| HALL 01: ROI &amp; AUDIT| HALL 02: COMPRESSOR | HALL 03: SLAB/STREAM| HALL 04: AI KERNELS | HALL 05: LICENSES   |
+| Financial Projection| Drag &amp; Drop + Folder| O(1) Slab Vault     | Sub-linear RAG Top-K| BGTL1 Passport      |
+| 1:1 Memory Rulers   | AES-256-SIV Crypto  | Parallel Streaming  | Flash-SDPA Attention| Check / Renew Cred. |
+| JSON ROI Report     | Receipt Verifier    | 1-Clk OS Integration| BGTD6 Checkpoints   | Subscription Check. |
++---------------------+---------------------+---------------------+---------------------+---------------------+
+         |                     |                     |                     |                     |
+         v                     v                     v                     v                     v
+    [Keyboard Key 1]      [Keyboard Key 2]      [Keyboard Key 3]      [Keyboard Key 4]      [Keyboard Key 5]
+
+[TOP HEADER] -&gt; Tier Badge (clicks to Hall 05) | Alerts | [SETTINGS / TOOLS] | 7 Languages | [⌘K]</div>
+        </div>
+
+        <h3 class="subsection-heading">6.1 How to Launch Studio</h3>
+        <p>In your terminal, run:</p>
+
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">CONSOLE // START STUDIO</span>
+              <span class="terminal-lang-badge">bash</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-bash">baguet studio</code></pre>
+        </div>
+
+        <p>
+          This command starts the local service on the default port <code>8765</code> and automatically opens your browser at:
+          <br>
+          <strong class="mono" style="font-size: 13px; color: var(--accent-swiss);">http://127.0.0.1:8765/</strong>
+        </p>
+
+        <p><strong>Startup Options:</strong></p>
+        <ul>
+          <li><code>baguet studio --host 127.0.0.1</code>: specifies the local listening IP address (secure default <code>127.0.0.1</code>).</li>
+          <li><code>baguet studio --port 8765</code>: sets a custom TCP port if 8765 is already occupied by another service.</li>
+          <li><code>baguet studio --no-browser</code>: runs the service without automatically launching a browser window (ideal for remote servers, Docker containers, or SSH tunnel access).</li>
+          <li><code>baguet studio --once</code>: serves a single usage session and automatically shuts down the local server process.</li>
+        </ul>
+
+        <div class="lab-plate lab-plate-warning">
+          <div class="lab-plate-header">
+            <span class="lab-plate-tag red">OPERATIONAL NOTICE</span>
+            <span>SECURE EXECUTION VIA LOCAL SERVER (LOOPBACK)</span>
+          </div>
+          <div class="lab-plate-content">
+            <strong>Important:</strong> opening the HTML file directly via the <code>file://</code> protocol in a browser prevents access to the local engine and system files. To compress real data, issue signed certificates, and manage persistent licenses in <code>~/.baguet</code>, always launch through the <strong>Baguet.app</strong> desktop application or the <code>baguet studio</code> command.
+          </div>
+        </div>
+
+        <h3 class="subsection-heading">6.2 Global Navigation, Languages, and Keyboard Shortcuts</h3>
+        <ul>
+          <li><strong>Quick Keyboard Shortcuts:</strong> Press number keys <code>1</code>, <code>2</code>, <code>3</code>, <code>4</code>, or <code>5</code> to jump instantaneously between Halls.</li>
+          <li><strong>Header Plan Indicator:</strong> In the top-left corner, displays the active plan (clickable to open Hall 05 directly).</li>
+          <li><strong><code>SETTINGS / TOOLS</code> Button:</strong> In the top-right corner, opens the centralized panel for tools, self-test, subscription, updates, and the danger zone (session shutdown and complete uninstallation).</li>
+          <li><strong>Command Palette (<code>[ ⌘K ]</code> or <code>Ctrl+K</code>):</strong> Opens localized quick search in the active language to navigate between Halls, trigger self-test, or inspect recent receipts.</li>
+          <li><strong>Language Selector:</strong> Switch instantaneously across <strong>7 full languages</strong>: <code>EN</code>, <code>PT</code>, <code>ES</code>, <code>DE</code>, <code>FR</code>, <code>ZH</code>, and <code>JA</code>. The preference is saved in <code>~/.baguet/preferences.json</code>.</li>
+          <li><strong>Instrumentation Footer:</strong> Displays the vector accelerator status (<code>AVX2/FMA</code> or <code>NEON</code>), summary of the last operation, latency in microseconds, and access to the session audit history (<code>[ SESSION AUDIT LOG ]</code>).</li>
+        </ul>
+
+        <!-- DETAILED BREAKDOWN OF THE 5 HALLS -->
+        <div class="hall-spec-card">
+          <div class="hall-spec-header">
+            <div>
+              <span class="hall-num">HALL 01</span>
+              <span class="hall-name"> — ROI &amp; Audit (01 / ROI &amp; AUDIT)</span>
+            </div>
+            <span class="mono text-muted">[FINANCIAL AUDIT]</span>
+          </div>
+          <p><strong>Objective:</strong> Audit real files or folders and calculate cloud storage and RAM/VRAM cost savings.</p>
+          <div class="hall-steps">
+            <div class="hall-step-item">
+              <span class="hall-step-num">1</span>
+              <div>Select the path to a local file or directory in the native picker (e.g., <code>~/datasets/logs</code>).</div>
+            </div>
+            <div class="hall-step-item">
+              <span class="hall-step-num">2</span>
+              <div>Adjust the <strong>Scale Projection</strong> using the quick selectors: <code>1 TB</code>, <code>10 TB</code> (default), <code>100 TB</code>, or <code>1 PB</code>.</div>
+            </div>
+            <div class="hall-step-item">
+              <span class="hall-step-num">3</span>
+              <div>
+                Adjust your infrastructure unit costs:
+                <ul>
+                  <li><strong>Cloud Storage ($ / GB / Month):</strong> default <code>0.023</code>.</li>
+                  <li><strong>GPU RAM/VRAM ($ / GB / Month):</strong> default <code>3.40</code>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="hall-step-item">
+              <span class="hall-step-num">4</span>
+              <div>Click <strong>RE-RUN FORENSIC AUDIT</strong>.</div>
+            </div>
+            <div class="hall-step-item">
+              <span class="hall-step-num">5</span>
+              <div>The panel displays the actual physical reduction ratio, the 1:1 comparative ruler, the projected annual financial savings, and a detailed breakdown by modality.</div>
+            </div>
+            <div class="hall-step-item">
+              <span class="hall-step-num">6</span>
+              <div>Click <strong>ISSUE CRYPTOGRAPHIC AUDIT CERTIFICATE</strong> to inspect and download the signed certificate exclusive to the Hall 01 audit, or click <strong>EXPORT EXECUTIVE REPORT</strong> to export the full executive report in JSON (with human-readable UTC timestamps).</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hall-spec-card">
+          <div class="hall-spec-header">
+            <div>
+              <span class="hall-num">HALL 02</span>
+              <span class="hall-name"> — Compressor &amp; Transcoder (02 / COMPRESSOR)</span>
+            </div>
+            <span class="mono text-muted">[LOSSLESS ENGINE &amp; AUDIT]</span>
+          </div>
+          <p><strong>Objective:</strong> Compress files or folders, restore contents with full mathematical precision, transcode formats, and verify forensic certificates.</p>
+          <div class="hall-steps">
+            <div class="hall-step-item">
+              <span class="hall-step-num">1</span>
+              <div><strong>Load Files or Folders:</strong> Drag and drop onto the central Drag &amp; Drop zone or use the <strong>+ ADD FILES</strong> and <strong>+ ADD FOLDER</strong> buttons.</div>
+            </div>
+            <div class="hall-step-item">
+              <span class="hall-step-num">2</span>
+              <div>
+                <strong>Choose the Operation:</strong>
+                <ul>
+                  <li><strong>Compress File:</strong> compresses individual files or entire directories, generating a <code>.bgt</code> / <code>.bgtd</code> container.</li>
+                  <li><strong>Restore Original:</strong> decompresses a <code>.bgt*</code> file while validating integrity via SHA-256 and displaying the exact restoration percentage.</li>
+                  <li><strong>Convert File:</strong> transcodes pre-compressed formats (PNG, WAV, NPY, gzip) into <code>.bgtu</code>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="hall-step-item">
+              <span class="hall-step-num">3</span>
+              <div>
+                <strong>Precision Toggles and Optional Dictionary:</strong>
+                <ul>
+                  <li><strong>Authenticated Encryption (AES-256-SIV // Universal Passphrase):</strong> optional authenticated cryptographic protection (creation available on Growth/Enterprise plans). When enabled and executed, Studio opens a secure modal requesting a <strong>passphrase (minimum 12 characters)</strong> defined by you — <em>never tied to your BGTL1 license</em>. The same passphrase works identically in Studio, the CLI (<code>--key</code>), and the Python SDK, survives plan renewals or cancellations, and can be shared with third parties. <strong>Warning:</strong> store your passphrase safely, as it is <strong>unrecoverable</strong>. Decompressing/opening any encrypted file works freely on every plan, including free Community (simply supply the passphrase set during compression).</li>
+                  <li><strong>Issue Bit-Exact Delivery Certificate:</strong> generates an individualized certificate for the Hall 02 operation. On <strong>decompression</strong>, the modal includes the <em>Round-Trip Integrity</em> verification stamp and properly ordered SHA-256 hashes (compressed -&gt; restored); on compression, it records the packet generation summary and SHA-256.</li>
+                  <li><strong>Real-Time Fast Mode:</strong> prioritizes maximum throughput for intensive pipelines.</li>
+                  <li><strong>Optional Domain Dictionary (<code>.bgtpr</code>):</strong> lets you apply a dictionary trained in Hall 04 to compress repetitive files even further (e.g., JSON logs, code, telemetry) and displays a comparison across original, standard, and <code>.bgtpr</code> sizes. When selecting a <code>.bgtpr</code> for compression, a confirmation modal reminds you of this critical point: <strong>keep a backup of this <code>.bgtpr</code> file</strong>, as it is indispensable to decompress the file later (decompression works on any plan, including Community, CLI, and SDK, provided the same <code>.bgtpr</code> is present).</li>
+                </ul>
+              </div>
+            </div>
+            <div class="hall-step-item">
+              <span class="hall-step-num">4</span>
+              <div>Click <strong>EXECUTE COMPRESSION ENGINE [ ⏎ ]</strong>.</div>
+            </div>
+            <div class="hall-step-item">
+              <span class="hall-step-num">5</span>
+              <div>Once complete, use <strong>DOWNLOAD RESULT</strong> to download the generated file and <strong>VIEW RECEIPT</strong> to view/copy/download the JSON certificate for this execution (isolated from other Halls and verifications).</div>
+            </div>
+            <div class="hall-step-item">
+              <span class="hall-step-num">6</span>
+              <div><strong>Forensic Certificate Verifier (CRYPTOGRAPHIC AUDIT CERTIFICATE VERIFIER):</strong> In the dedicated section directly below in Hall 02, select any <code>.json</code> certificate issued by any plan and click <strong>OPEN / VERIFY CERTIFICATE</strong> to open the forensic modal with an authenticity banner (Ed25519 / HMAC signature and SHA-256 integrity), without overwriting the receipt of your last compression.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hall-spec-card">
+          <div class="hall-spec-header">
+            <div>
+              <span class="hall-num">HALL 03</span>
+              <span class="hall-name"> — Slab &amp; Stream (03 / SLAB &amp; STREAM)</span>
+            </div>
+            <span class="mono text-muted">[CONTAINERS &amp; THROUGHPUT]</span>
+          </div>
+          <p><strong>Objective:</strong> Inspect formats in <em>O(1)</em> time, manage single-file object vaults, and run parallel streaming.</p>
+          <ul>
+            <li><strong>Universal Format Inspector (UNIVERSAL FORMAT INSPECTOR):</strong> Click the path field at the top of the panel to open the file picker (or enter the path to any <code>.bgt*</code> file); in connected mode, selection automatically triggers inspection (with the <strong>INSPECT FILE</strong> button also available) to view line-by-line header metadata, format version (<code>1.0</code>), official description, size, and integrity without unpacking. Below the result, the 9 format profiles serve as a structural reference guide.</li>
+            <li>
+              <strong>Indexed Object Vault (Slab Pool <code>.bgtv</code>):</strong>
+              <ol>
+                <li>Click the <code>.bgtv</code> vault field to select an existing file on the system (or enter the path, e.g., <code>my_vault.bgtv</code>); in connected mode, the object list loads automatically upon selecting or confirming the path.</li>
+                <li>Use <strong>+ INSERT OBJECT</strong> to select one or multiple files (or specify an entire folder) at once; for 1 file the optional field defines the exact key, and for batches or folders it acts as an organizational prefix (e.g., <code>models/v1/</code>). Use the checkboxes with <strong>GET ALL / GET O(1) (N)</strong> (exports 1 file or a batch <code>.zip</code> archive) and <strong>DEL ALL / DEL (N)</strong> to bulk-extract or remove entries, plus <strong>COMPACT VAULT</strong> to optimize the vault.</li>
+                <li><strong>Optional Domain Dictionary in Vault (<code>.bgtpr</code>):</strong> you can attach a <code>.bgtpr</code> below the vault bar to individually compress each object stored in the <code>.bgtv</code> (greatly reducing the size of many small/repetitive files while keeping O(1) random access, and migrating existing objects when running <strong>COMPACT VAULT</strong>). Upon attaching the <code>.bgtpr</code>, Studio displays a notice confirming that <strong>the same <code>.bgtpr</code> must be preserved</strong>, as it is indispensable to open or extract objects with <code>GET O(1)</code> later (including on the free Community plan, CLI, and SDK).</li>
+                <li><strong>Optional Vault-Level AES-256 Encryption:</strong> the <strong>AES-256</strong> checkbox next to the <code>.bgtpr</code> field is unchecked by default to preserve pure compression with zero per-file overhead. When checked to create/write a secure vault (Growth/Enterprise plan), it applies AES-256-SIV authenticated encryption to the entire <code>.bgtv</code> container (<code>BGTV5\x03</code>, only +16&nbsp;B total in the file) using the <strong>passphrase (minimum 12 characters)</strong> entered in the modal — keep it safe, as it is unrecoverable. Any user (even without a commercial plan, on Community or CLI <code>slab-get --key</code>) can open and extract the vault by supplying the passphrase (and the <code>.bgtpr</code>, if used).</li>
+              </ol>
+            </li>
+            <li>
+              <strong>Parallel Streaming Engine (<code>.bgts</code>):</strong>
+              <ol>
+                <li>Specify input and <code>.bgts</code> destination (and optionally a <code>.bgtpr</code> dictionary — the confirmation modal will remind you to back up the <code>.bgtpr</code>, since <strong>DECOMPRESS STREAM</strong> also requires the same <code>.bgtpr</code> file).</li>
+                <li>Optionally check the <strong>AES-256</strong> box next to the <code>.bgtpr</code> field (Growth/Enterprise plan) to protect the stream with a passphrase (&ge;12 characters) interoperable with <code>stream-compress --key</code> and <code>stream-decompress --key</code>.</li>
+                <li>Adjust chunk size and worker count.</li>
+                <li>Run <strong>RUN STREAM COMPRESSION</strong> or <strong>DECOMPRESS STREAM</strong> (decompression/restoration of original files operates without size limits or plan restrictions; if the stream is encrypted with AES-256, the modal prompts for the passphrase automatically).</li>
+              </ol>
+            </li>
+          </ul>
+        </div>
+
+        <div class="hall-spec-card">
+          <div class="hall-spec-header">
+            <div>
+              <span class="hall-num">HALL 04</span>
+              <span class="hall-name"> — AI &amp; LLM Studio (04 / AI KERNELS)</span>
+            </div>
+            <span class="mono text-muted">[COMPUTE-ON-COMPRESSED-DATA]</span>
+          </div>
+          <p><strong>Objective:</strong> Simulate, benchmark, and train <em>prior</em> dictionaries for direct computation over compressed tensors and embeddings.</p>
+          <div class="hall-steps">
+            <div class="hall-step-item">
+              <span class="hall-step-num">1</span>
+              <div>
+                <strong>Select the Mathematical Kernel:</strong>
+                <ul>
+                  <li><code>RAG Sub-Linear Top-K (Direct Sketch Index)</code>: direct vector search with 100% Recall@K by pruning irrelevant blocks.</li>
+                  <li><code>Online Flash-SDPA Attention</code>: attention computation directly over compressed KV-Cache slices.</li>
+                  <li><code>Zero-Copy KV-Cache Offloader</code>: structured swap with on-demand paged attention.</li>
+                  <li><code>Direct Compressed Linear Projection (CUDA / Apple MPS Native)</code>: direct matrix product <em>W · x + b</em> on CPU, NVIDIA CUDA, or Apple Silicon MPS via <code>BaguetCompressedLinear.from_torch</code>.</li>
+                  <li><code>Progressive Tensor &amp; AllReduce (BGTP6)</code> and <code>Differential Fine-Tuning Checkpoint (BGTD6)</code>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="hall-step-item">
+              <span class="hall-step-num">2</span>
+              <div>Adjust the test payload size (on the free Community license, the sandbox supports up to 16 MB; Pro/Growth/Enterprise plans scale according to quota).</div>
+            </div>
+            <div class="hall-step-item">
+              <span class="hall-step-num">3</span>
+              <div>Click <strong>RUN LIVE AI BENCHMARK [ ⏎ ]</strong> to measure the live kernel using a synthetic test tensor (no file upload required), or train a domain dictionary under <strong>TRAIN EMBEDDING PRIOR DICTIONARY</strong> by selecting the <strong>folder</strong> containing reference UTF-8 files (in the macOS folder picker, internal files appear dimmed because you are selecting the directory itself; Growth/Enterprise plan).</div>
+            </div>
+            <div class="hall-step-item">
+              <span class="hall-step-num">4</span>
+              <div>Inspect real-time telemetry and copy the ready-to-use Python integration snippet via <strong>COPY [⌘C]</strong>.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hall-spec-card">
+          <div class="hall-spec-header">
+            <div>
+              <span class="hall-num">HALL 05</span>
+              <span class="hall-name"> — Licenses &amp; Chancellery (05 / LICENSES)</span>
+            </div>
+            <span class="mono text-muted">[CRYPTOGRAPHIC PASSPORT &amp; PLANS]</span>
+          </div>
+          <p><strong>Objective:</strong> Manage the offline cryptographic passport (<code>BGTL1</code>), verify renewals, and subscribe to commercial plans.</p>
+          <div class="hall-steps">
+            <div class="hall-step-item">
+              <span class="hall-step-num">1</span>
+              <div><strong>Cryptographic Passport:</strong> Inspect organization, Key ID, offline validity, grace period days (with an automatic red visual alert if the token enters its final 7 days or grace window), and node/worker limits.</div>
+            </div>
+            <div class="hall-step-item">
+              <span class="hall-step-num">2</span>
+              <div>
+                <strong>Activation and Verification/Renewal (<code>ACTIVATE CREDENTIAL // CHECK / RENEW CREDENTIAL</code>):</strong>
+                <ul>
+                  <li>To activate a new token received via email or <code>.bgtl1</code> file, paste the <code>BGTL1.&lt;payload&gt;.&lt;signature&gt;</code> text into the credential field and click <strong>ACTIVATE CREDENTIAL</strong>. The signature is validated locally via Ed25519 with zero external calls.</li>
+                  <li>To revalidate or fetch a newer renewal with zero configuration, click <strong>CHECK / RENEW CREDENTIAL</strong> directly (or run <code>baguet license renew</code> in the CLI) — <strong>you do not need to re-type or re-paste the token</strong>: when online, Studio checks for an active Stripe renewal automatically; when offline or air-gapped, you can paste the emailed <code>BGTL1</code> token into <strong>ACTIVATE CREDENTIAL</strong>.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="hall-step-item">
+              <span class="hall-step-num">3</span>
+              <div>
+                <strong>Self-Service Subscription and Upgrade:</strong>
+                <ul>
+                  <li>Toggle between <strong>MONTHLY</strong> and <strong>ANNUAL BILLING</strong>.</li>
+                  <li>For <strong>Pro</strong> and <strong>Growth</strong> plans, click <strong>UPGRADE TO PRO ↗</strong> / <strong>UPGRADE TO GROWTH ↗</strong> to complete checkout securely via Stripe and receive your token by email with automatic activation upon returning to Studio.</li>
+                  <li>For the <strong>Enterprise</strong> plan, use the institutional link or contact <a href="mailto:contact@soilore.com?subject=Baguet%20Enterprise%20Contract" style="color: var(--accent-swiss);">contact@soilore.com</a>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="subsection-heading" id="settings-tools">6.3 <code>SETTINGS / TOOLS</code> Panel (Tools, Updates, and Danger Zone)</h3>
+        <p>
+          Accessible at any time from the <strong>SETTINGS / TOOLS</strong> button in the top-right corner of the header, this panel brings together operational application utilities, subscription management, update verification, and shutdown/uninstallation:
+        </p>
+        <ul>
+          <li><strong><code>RUN SELF-TEST SUITE</code>:</strong> Runs the deterministic engine self-test battery and validates installation integrity.</li>
+          <li><strong><code>MANAGE / CANCEL SUBSCRIPTION ↗</code>:</strong> Automatically displayed when an active paid plan (Pro or Growth) is present. Directs you to the secure billing portal to change payment methods or cancel automatic renewal without interrupting the remaining paid days.</li>
+          <li><strong><code>CHECK FOR UPDATES</code>:</strong> Checks if a new release is available by querying the official release channel. Requires internet access (clearly informing you if the device is offline).</li>
+          <li><strong><code>SIGNED OFFLINE UPDATE VERIFIER</code> (<code>VERIFY OFFLINE UPDATE</code>):</strong> Allows selecting a local <code>.bgtupd</code> package or <code>.json</code> manifest to verify its Ed25519 cryptographic signature and anti-rollback protection 100% offline before updating.</li>
+          <li>
+            <strong><code>DANGER ZONE</code> (Shutdown and Complete Removal):</strong>
+            <ul>
+              <li><strong><code>STOP ACTIVE STUDIO SESSION</code>:</strong> Prompts for confirmation and immediately shuts down the active session's local server, closing Studio while keeping your licenses and settings intact.</li>
+              <li><strong><code>UNINSTALL BAGUET COMPLETELY</code>:</strong> Completely removes the <code>baguet</code> package, the desktop application (<code>Baguet.app</code>), context menu integrations, and the <code>~/.baguet</code> user directory, requiring exact input of <code>DELETE</code> in the confirmation dialog.</li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ======================================================================
+           SECTION 7: BENCHMARKS AND INDUSTRY COMPARISON
+           ====================================================================== -->
+      <section class="doc-section" id="benchmarks">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[DETERMINISTIC METRICS]</div>
+            <h2 class="section-heading">7. Benchmarks and Industry Comparison</h2>
+          </div>
+          <div class="section-acc-num">SEC.CAT-07</div>
+        </div>
+
+        <p>
+          The following results were certified from BAGUET technical audit reports. All measurements reflect deterministic executions with cryptographic SHA-256 integrity validation and strict floating-point tolerance <code>np.allclose(atol=1e-5, rtol=1e-5)</code> for matrix operations.
+        </p>
+
+        <!-- COMPARATIVE MEMORY SAVINGS RULER -->
+        <div class="diagram-instrument-frame">
+          <div class="diagram-bezel">
+            <span class="diagram-title">1:1 MEMORY SAVINGS RULER // CRITICAL PRODUCTION CASES</span>
+            <span class="mono">[PHYSICAL SCALE PROJECTION]</span>
+          </div>
+          <div class="comparative-ruler-grid">
+            <div class="ruler-row">
+              <div class="ruler-label-bar">
+                <span>LARGE-SCALE FP16 KV CACHE (67,117,056 B RAW)</span>
+                <span class="mono swiss-red">99.90% REDUCTION (1,008× SMALLER)</span>
+              </div>
+              <div class="ruler-track">
+                <div class="ruler-fill hatch" style="width: 100%;">SAFETENSORS RAW: 67.1 MB</div>
+                <div class="ruler-ticks"></div>
+              </div>
+              <div class="ruler-track" style="margin-top: 4px;">
+                <div class="ruler-fill swiss" style="width: 1.2%; min-width: 4px;"></div>
+                <span class="ruler-val">BAGUET: 66.5 KB</span>
+                <div class="ruler-ticks"></div>
+              </div>
+            </div>
+
+            <div class="ruler-row">
+              <div class="ruler-label-bar">
+                <span>RAG TOP-K EMBEDDINGS (262,144 B RAW)</span>
+                <span class="mono swiss-red">4.00× SMALLER // 100% RECALL@K</span>
+              </div>
+              <div class="ruler-track">
+                <div class="ruler-fill" style="width: 91%;">ZSTD LEVEL-3: 239.8 KB</div>
+                <div class="ruler-ticks"></div>
+              </div>
+              <div class="ruler-track" style="margin-top: 4px;">
+                <div class="ruler-fill swiss" style="width: 25%; min-width: fit-content;">BAGUET: 65.5 KB</div>
+                <div class="ruler-ticks"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="subsection-heading">7.1 AI Data and Compute-on-Compressed-Data</h3>
+        <div class="table-responsive-frame">
+          <table class="swiss-table">
+            <thead>
+              <tr>
+                <th>Workload</th>
+                <th class="td-center">Raw Input</th>
+                <th class="td-center">BAGUET Output</th>
+                <th>Alternative / Standard</th>
+                <th>Observed Performance &amp; Metrics</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>RAG Top-K Embeddings</strong></td>
+                <td class="mono td-center">262,144 B</td>
+                <td class="mono td-center td-highlight">65,536 B</td>
+                <td>Zstandard (level 3): 239,862 B</td>
+                <td><strong>4.00× smaller</strong> than original; Top-K search completed in <strong>1.78 ms</strong> p50 with <strong>100% Recall@K</strong> (292.5× faster)</td>
+              </tr>
+              <tr>
+                <td><strong>LLM KV Cache (Attention)</strong></td>
+                <td class="mono td-center">262,144 B</td>
+                <td class="mono td-center td-highlight">96,732 B</td>
+                <td>Zstandard (level 3): 233,570 B</td>
+                <td><strong>2.71× smaller</strong> than original; direct attention executed in <strong>0.29 ms to 1.84 ms</strong> (up to 414.8×)</td>
+              </tr>
+              <tr>
+                <td><strong>Large-Scale FP16 KV Cache</strong></td>
+                <td class="mono td-center">67,117,056 B</td>
+                <td class="mono td-center td-highlight">66,545 B</td>
+                <td>SafeTensors (raw): 67,117,184 B</td>
+                <td><strong>99.90% reduction</strong> vs. input; approx. 1,008× more compact; execution in 1,350.13 ms (4.93×)</td>
+              </tr>
+              <tr>
+                <td><strong>Neural Network Weights (BF16)</strong></td>
+                <td class="mono td-center">2,097,240 B</td>
+                <td class="mono td-center td-highlight">1,410,383 B</td>
+                <td>Blosc2 (1,492,881 B) / ZipNN (1,535,445 B)</td>
+                <td><strong>32.75% smaller</strong> than original; smaller than all frontier competitors; inference in 14.30 ms</td>
+              </tr>
+              <tr>
+                <td><strong>LoRA Delta Checkpoint (BGTD6)</strong></td>
+                <td class="mono td-center">524,342 B</td>
+                <td class="mono td-center td-highlight">2,739 B</td>
+                <td>Standalone Weights: 419,634 B</td>
+                <td>Delta is <strong>99.35% smaller</strong> than standalone weights (<strong>191.4× smaller</strong>); restoration in 286.38 ms (2.28×)</td>
+              </tr>
+              <tr>
+                <td><strong>Progressive FP32 Tensor (BGTP6)</strong></td>
+                <td class="mono td-center">40,960 B</td>
+                <td class="mono td-center td-highlight">49,329 B (Base: 14,421 B)</td>
+                <td>Raw FP32 Tensor: 40,960 B</td>
+                <td>Base layer saves <strong>64.80% GPU traffic</strong> on fast startup; execution in 0.36 ms (9.73×)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subsection-heading">7.2 Multimedia and Specialized Codecs</h3>
+        <div class="table-responsive-frame">
+          <table class="swiss-table">
+            <thead>
+              <tr>
+                <th>Modality</th>
+                <th class="td-center">Raw Input</th>
+                <th class="td-center">BAGUET Output</th>
+                <th>Specialized Standard Codec</th>
+                <th>Comparison vs. Industry Standard</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Mono PCM16 Audio</strong></td>
+                <td class="mono td-center">96,000 B</td>
+                <td class="mono td-center td-highlight">3,163 B</td>
+                <td>FLAC (FFmpeg): 46,066 B</td>
+                <td><strong>93.1% more compact than FLAC</strong>; restoration in 0.72 ms</td>
+              </tr>
+              <tr>
+                <td><strong>Volumetric Video / CT Gray8</strong></td>
+                <td class="mono td-center">65,536 B</td>
+                <td class="mono td-center td-highlight">103 B</td>
+                <td>FFV1 Matroska: 2,662 B</td>
+                <td><strong>96.1% more compact than FFV1</strong>; restoration in 0.21 ms</td>
+              </tr>
+              <tr>
+                <td><strong>24-bit RGB Image</strong></td>
+                <td class="mono td-center">36,864 B</td>
+                <td class="mono td-center td-highlight">2,832 B</td>
+                <td>PNG (Pillow): 4,962 B</td>
+                <td><strong>42.9% more compact than PNG</strong>; restoration in 0.07 ms</td>
+              </tr>
+              <tr>
+                <td><strong>Gzip Transcoding</strong></td>
+                <td class="mono td-center">31,548 B</td>
+                <td class="mono td-center td-highlight">3,734 B</td>
+                <td>Original Gzip: 31,548 B</td>
+                <td><strong>88.16% smaller than gzip file</strong>; restoration in 0.89 ms</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subsection-heading">7.3 Streams and Structured Data</h3>
+        <div class="table-responsive-frame">
+          <table class="swiss-table">
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th class="td-center">Raw Input</th>
+                <th class="td-center">BAGUET Output</th>
+                <th>Market Alternatives</th>
+                <th>Performance &amp; Latency</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Core 53 Aggregated Suite</strong></td>
+                <td class="mono td-center">1,922,921 B</td>
+                <td class="mono td-center td-highlight">60,980 B</td>
+                <td>Zstd: 227,515 B; Brotli: 209,327 B</td>
+                <td><strong>96.83% reduction</strong> vs. input; <strong>31.5× more compact</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Repetitive Telemetry Stream</strong></td>
+                <td class="mono td-center">1,200,000 B</td>
+                <td class="mono td-center td-highlight">2,396 B</td>
+                <td>LZ4 (fast block): 4,750 B</td>
+                <td><strong>49.6% smaller than LZ4</strong>; restoration in 0.77 ms</td>
+              </tr>
+              <tr>
+                <td><strong>Structured JSONL Logs</strong></td>
+                <td class="mono td-center">4,640 B</td>
+                <td class="mono td-center td-highlight">237 B</td>
+                <td>Zstandard (level 3): 1,120 B</td>
+                <td><strong>94.89% reduction (19.58×)</strong>; operation in 0.64 ms p50</td>
+              </tr>
+              <tr>
+                <td><strong>Object Vault (Slab Pool)</strong></td>
+                <td class="mono td-center">9,480 B</td>
+                <td class="mono td-center td-highlight">1,518 B</td>
+                <td>TAR + Gzip: 3,890 B</td>
+                <td><strong>61.0% smaller than TAR + Gzip</strong>; indexed access in ~0.18 ms</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="lab-plate lab-plate-note">
+          <div class="lab-plate-header">
+            <span class="lab-plate-tag">METHODOLOGY // ENTROPY</span>
+            <span>METHODOLOGY NOTE AND REAL-WORLD ENTROPY RANGES</span>
+          </div>
+          <div class="lab-plate-content">
+            The results in the tables above reflect real production datasets. In practice, the lossless reduction rate achieved by Baguet Studio or via the CLI follows three fundamental physical rules:<br><br>
+            <strong>1. Raw, Structured Data and AI Tensors (50% to 98%+ reduction):</strong> Columnar/CSV tables, telemetry time series, repetitive logs, AI model weights (<code>.safetensors</code>, <code>FP16</code>/<code>BF16</code>), genomics (<code>.bam</code>/<code>.fastq</code>), scientific matrices, and raw medical/spatial imagery (<code>.dcm</code>, <code>.fits</code>, <code>.tiff</code>) possess high algebraic structure and multi-column correlation, achieving the highest reduction ratios in dedicated containers (<code>.bgtt</code>, <code>.bgtp</code>, <code>.bgtu</code>).<br><br>
+            <strong>2. Media and Pre-Compressed Source Files — Bijective Transcoding (5% to 48% additional reduction):</strong> Formats such as <code>.png</code>, <code>.jpeg</code>, <code>.mp4</code>, <code>.mov</code>, <code>.flac</code>, <code>.pdf</code>, and <code>.docx</code> already apply native entropy compression (DEFLATE, AAC/H.264, FLAC). For these formats, Baguet operates via <strong>Bijective Transcoding</strong> (<code>CONVERT FILE</code>), unpacking the stream and applying superior contextual modeling before sealing the <code>.bgt</code> container, with guaranteed bit-for-bit (<code>SHA-256</code>) restoration of the original file. On very small files (&lt; 100 KB) or files already optimized near the theoretical entropy limit, variance may range between <code>0%</code> and <code>15%</code>.<br><br>
+            <strong>3. Encrypted Data or Random Noise (~0%):</strong> Previously encrypted streams (AES/TLS) or pure hashes possess maximum Shannon entropy (with no mathematical redundancy exploitable by any lossless compressor). In these cases, the engine automatically triggers a safety <em>bypass</em> to preserve exact byte integrity without inflating the file.
+          </div>
+        </div>
+
+        <h3 class="subsection-heading">7.4 Strict Gate Latency and Industrial Reliability</h3>
+        <ul class="catalog-list">
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[GATE]</span>
+            <div><strong>Core 53 Strict Gate:</strong> All 5 rounds of 53 scenarios completed with an average of <strong>56.01 ms</strong> (standard deviation of 0.25 ms).</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[ASAN]</span>
+            <div><strong>C-ABI Sanitizers &amp; Zero Leaks:</strong> Over 16,600 FFI calls instrumented with ASan/UBSan and TSan with zero memory leaks or data races recorded.</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[FUZZ]</span>
+            <div><strong>Intensive LLVM Fuzzing:</strong> Over 561 million automated executions without crashes, panics, or memory overflows.</div>
+          </li>
+        </ul>
+
+        <h3 class="subsection-heading">7.5 Real-World AI Showcase (SafeTensors + 1M RAG + 64K KV-Cache + .bgtpr + .bgtd + Multimodal)</h3>
+        <p>
+          Any user can audit Baguet 1.0's real-world performance on their own machine using production Transformer model weights (<code>xlm-roberta-large/model.safetensors</code>, 2.24 GB / 396 tensors), a <strong>1,000,000-vector</strong> RAG index, <strong>65,536-token KV-Cache</strong> offloading, a contextual <strong>Domain Prior (<code>.bgtpr</code>)</strong> dictionary, <strong>Differential LoRA Deltas (<code>.bgtd</code> + <code>BGTR-AUDIT-1.0</code>)</strong>, and <strong>Multimodal Bijective Lossless Codecs (<code>RGB + PCM16</code>)</strong>:
+        </p>
+
+        <div class="table-responsive-frame">
+          <table class="swiss-table">
+            <thead>
+              <tr>
+                <th>Audited Act</th>
+                <th class="td-center">Raw Input</th>
+                <th class="td-center">macOS Apple Silicon (<code>Darwin-arm64</code>)</th>
+                <th class="td-center">Linux ELF64 Docker (<code>Linux-aarch64</code>)</th>
+                <th>Mathematical Guarantee</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Act 1 — SafeTensors <code>.bgtt</code> + Linear <code>W·x</code></strong></td>
+                <td class="mono td-center">8.39 MB (FP32)</td>
+                <td class="mono td-center td-highlight">3.64 MB (43.43% RAM / -56.57%) · 28.89 ms mmap</td>
+                <td class="mono td-center td-highlight">3.64 MB (43.43% RAM / -56.57%) · 21.30 ms mmap</td>
+                <td><strong>SHA-256 Bit-Exact</strong> (Linear <code>max_abs_err = 0.0</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>Act 2 — 1,000,000-Vector RAG Index (FP16)</strong></td>
+                <td class="mono td-center">256.00 MB</td>
+                <td class="mono td-center td-highlight">55.55 MB Index (-78.30% / 4.61×) · 44.73 MB <code>.bgt</code> (-82.53%) · 8.73 ms</td>
+                <td class="mono td-center td-highlight">55.49 MB Index (-78.32% / 4.61×) · 44.73 MB <code>.bgt</code> (-82.53%) · 13.20 ms</td>
+                <td><strong>Recall@10 = 100.0%</strong> (90.0% blocks pruned)</td>
+              </tr>
+              <tr>
+                <td><strong>Act 3 — 65,536-Token KV-Cache Offloader</strong></td>
+                <td class="mono td-center">134.22 MB</td>
+                <td class="mono td-center td-highlight">11.31 MB (8.43% RAM / -91.57% / 11.86×) · 12.61 ms SDPA</td>
+                <td class="mono td-center td-highlight">11.31 MB (8.43% RAM / -91.57% / 11.87×) · 15.96 ms SDPA</td>
+                <td><strong>SHA-256 Bit-Exact</strong> (error ≤ <code>7.17e-8</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>Act 4 — Contextual Domain Prior (<code>.bgtpr</code>)</strong></td>
+                <td class="mono td-center">3,056 B</td>
+                <td class="mono td-center td-highlight">41 B (-98.66% / 74.54× / 5.41× vs <code>.bgt</code>) · 2.56 ms</td>
+                <td class="mono td-center td-highlight">41 B (-98.66% / 74.54× / 5.41× vs <code>.bgt</code>) · 2.36 ms</td>
+                <td><strong>SHA-256 Bit-Exact</strong> (vs 222 B standard)</td>
+              </tr>
+              <tr>
+                <td><strong>Act 5 — LoRA Differential Delta (<code>.bgtd</code> + <code>.bgtp</code>)</strong></td>
+                <td class="mono td-center">4.19 MB (FP16 Q/K FT)</td>
+                <td class="mono td-center td-highlight">0.13 MB (-96.88% / 32.0× · base-bound SHA-256) · <code>BGTR-AUDIT-1.0</code></td>
+                <td class="mono td-center td-highlight">0.13 MB (-96.88% / 32.0× · base-bound SHA-256) · <code>BGTR-AUDIT-1.0</code></td>
+                <td><strong>Ed25519 Audit</strong> (Tamper Blocked)</td>
+              </tr>
+              <tr>
+                <td><strong>Act 6 — Multimodal Bijective Codecs (<code>RGB + PCM16</code>)</strong></td>
+                <td class="mono td-center">228,608 B (RGB+Audio)</td>
+                <td class="mono td-center td-highlight">13,024 B (-94.30% / 17.55× · RGB -94.09%, PCM16 -95.58%)</td>
+                <td class="mono td-center td-highlight">13,024 B (-94.30% / 17.55× · RGB -94.09%, PCM16 -95.58%)</td>
+                <td><strong>Bit-Exact 0.0</strong> (<code>np.array_equal</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>End-to-End Global Footprint (6 Acts)</strong></td>
+                <td class="mono td-center">403.03 MB Total</td>
+                <td class="mono td-center td-highlight">70.65 MB (17.53% RAM · -82.47%)</td>
+                <td class="mono td-center td-highlight">70.59 MB (17.51% RAM · -82.49%)</td>
+                <td><strong>All 6 Acts Verified Locally</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">SHELL // 6-ACT REPRODUCTION &amp; NOTEBOOK EXPORT (.IPYNB)</span>
+              <span class="terminal-lang-badge">bash</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <div class="code-block-shell" style="margin:0; padding:18px 20px; overflow-x:auto; font-family:var(--font-mono); font-size:12px; line-height:1.6; color:#E5E7EB; white-space:pre;"># Run the complete 1M RAG vectors + 64K KV-Cache + SafeTensors showcase:
+python examples/quickstart.py --real-ai-showcase
+
+# Generate a self-contained Jupyter Notebook (.ipynb) for JupyterLab, VS Code, or Colab:
+python examples/quickstart.py --export-notebook baguet_real_ai_5min.ipynb</div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SECTION 8: LICENSING, COMMERCIAL MATRIX & OFFLINE GOVERNANCE (BGTL1)
+           ====================================================================== -->
+      <section class="doc-section" id="licenciamento">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[LICENSING ARCHITECTURE]</div>
+            <h2 class="section-heading">8. Licensing, Commercial Matrix, and Offline Governance (BGTL1)</h2>
+          </div>
+          <div class="section-acc-num">SEC.CAT-08</div>
+        </div>
+
+        <p>BAGUET is distributed under the proprietary <strong><code>Baguet EULA v1.0</code></strong> license agreement (Perpetual Free Decompression Grant):</p>
+
+        <div class="lab-plate lab-plate-crypto">
+          <div class="lab-plate-header">
+            <span class="lab-plate-tag blue">FORMAL STATEMENT</span>
+            <span>UNCONDITIONAL RIGHT TO ZERO VENDOR LOCK-IN</span>
+          </div>
+          <div class="lab-plate-content mono" style="font-size: 12.5px;">
+All reading, universal decompression (.bgt), container reversal (.bgtu),
+mmap extraction (.bgtt), and SHA-256 integrity verification routines are guaranteed under Baguet EULA v1.0 (Grant I):
+100% FREE, PERPETUAL, AND GRATIS FOREVER.
+          </div>
+        </div>
+
+        <p>
+          Advanced compression technology, multi-threaded SIMD acceleration, and direct compute-on-tensor kernels for production are governed by offline cryptographic tokens <strong><code>BGTL1</code></strong>, asymmetrically signed via <strong><code>Ed25519</code> (RFC 8032)</strong>.
+        </p>
+
+        <h3 class="subsection-heading">8.1 Commercial Plans and Tiers Matrix</h3>
+        <div class="table-responsive-frame">
+          <table class="swiss-table">
+            <thead>
+              <tr>
+                <th>Technical Feature / Limit</th>
+                <th class="td-center">00. Community (Open Reader)</th>
+                <th class="td-center">01. Pro (AI Builder)</th>
+                <th class="td-center td-highlight">02. Growth (AI Scale — Most Popular)</th>
+                <th class="td-center">03. Enterprise (Air-Gapped)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Contracting Mode</strong></td>
+                <td class="mono td-center"><strong>Free Access</strong></td>
+                <td class="mono td-center"><strong>Commercial Subscription</strong></td>
+                <td class="mono td-center td-highlight"><strong>Commercial Subscription</strong></td>
+                <td class="mono td-center"><strong>Custom Agreement (<a href="mailto:contact@soilore.com?subject=Baguet%20Enterprise%20Contract" style="color: var(--accent-swiss); font-weight: 700;">contact@soilore.com</a>)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Universal Decompression &amp; Reversal</strong></td>
+                <td class="mono td-center"><strong>Unlimited (Free &amp; Perpetual under EULA)</strong></td>
+                <td class="mono td-center"><strong>Unlimited</strong></td>
+                <td class="mono td-center td-highlight"><strong>Unlimited</strong></td>
+                <td class="mono td-center"><strong>Unlimited</strong></td>
+              </tr>
+              <tr>
+                <td><strong>BAGUET Studio, CLI &amp; Ed25519 Receipts</strong></td>
+                <td class="mono td-center">Included</td>
+                <td class="mono td-center">Included</td>
+                <td class="mono td-center td-highlight">Included</td>
+                <td class="mono td-center">Included</td>
+              </tr>
+              <tr>
+                <td><strong>File Compression (Standard)</strong></td>
+                <td class="mono td-center">Unlimited (any size)</td>
+                <td class="mono td-center">Unlimited (any size)</td>
+                <td class="mono td-center td-highlight">Unlimited (any size)</td>
+                <td class="mono td-center"><strong>Unlimited (any size)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Deployment Scale (Nodes/Containers)</strong></td>
+                <td class="mono td-center">1 node (Local Use)</td>
+                <td class="mono td-center">Up to 8 nodes</td>
+                <td class="mono td-center td-highlight">Up to 64 nodes</td>
+                <td class="mono td-center"><strong>Unlimited Nodes</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Native Concurrency (Workers)</strong></td>
+                <td class="mono td-center">2 Workers</td>
+                <td class="mono td-center">16 Workers</td>
+                <td class="mono td-center td-highlight">64 Workers</td>
+                <td class="mono td-center">64 Workers / node</td>
+              </tr>
+              <tr>
+                <td><strong>Grace Period</strong></td>
+                <td class="mono td-center">0 days</td>
+                <td class="mono td-center">7 days</td>
+                <td class="mono td-center td-highlight">15 days</td>
+                <td class="mono td-center"><strong>90 days</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Tensor &amp; AI Kernel Ceiling</strong></td>
+                <td class="mono td-center">16 MiB Sandbox (Fast-Mode disabled)</td>
+                <td class="mono td-center">Up to 32 GiB (Fast-Mode, Flash-SDPA, RAG, Deltas, AllReduce)</td>
+                <td class="mono td-center td-highlight"><strong>Full AI Suite + AllReduce up to 256 GiB</strong></td>
+                <td class="mono td-center"><strong>Full AI Suite + AllReduce up to 4 TiB</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Standard Media Conversion</strong></td>
+                <td class="mono td-center">Up to 64 MiB</td>
+                <td class="mono td-center">Up to 64 MiB</td>
+                <td class="mono td-center td-highlight">Up to 64 MiB</td>
+                <td class="mono td-center"><strong>Up to 64 MiB</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Custom Dictionary (Prior) &amp; AES-256 Encryption</strong></td>
+                <td class="mono td-center">—</td>
+                <td class="mono td-center">—</td>
+                <td class="mono td-center td-highlight"><strong>Included (Prior + AES-256-SIV)</strong></td>
+                <td class="mono td-center"><strong>Included + HSM / KMS Modules</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Signed Offline Updates</strong></td>
+                <td class="mono td-center">—</td>
+                <td class="mono td-center">—</td>
+                <td class="mono td-center td-highlight">—</td>
+                <td class="mono td-center"><strong>Included (Dedicated keys)</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="lab-plate lab-plate-note">
+          <div class="lab-plate-header">
+            <span class="lab-plate-tag">COMMERCIAL TERMS</span>
+            <span>OFFICIAL PORTAL &amp; SELF-SERVICE SUBSCRIPTION</span>
+          </div>
+          <div class="lab-plate-content">
+            <strong>Current Pricing and Commercial Terms:</strong><br>
+            As this document is an engineering technical guide and architectural reference, current self-service subscription pricing (Pro and Growth) and tailored Enterprise proposals (B2B under contract) are not hardcoded in this technical documentation. To view current pricing and complete a self-service subscription for Pro or Growth, visit the official commercial portal at <a href="https://baguet.soilore.com" target="_blank" rel="noopener" style="color: var(--accent-swiss); font-weight: 700;">https://baguet.soilore.com</a> or use the interactive panel in <strong>BAGUET Studio</strong> (<code>baguet studio</code> -&gt; Hall 05 <em>Licenses</em>). For Enterprise contracting, contact us directly at <a href="mailto:contact@soilore.com?subject=Baguet%20Enterprise%20Contract" style="color: var(--accent-swiss); font-weight: 700;">contact@soilore.com</a>.
+          </div>
+        </div>
+
+        <h3 class="subsection-heading">8.2 How to Activate a <code>BGTL1</code> Token Offline</h3>
+        <p>License validation operates 100% offline via Ed25519 public keys embedded in the library.</p>
+
+        <p><strong>Via Environment Variable (Docker / Kubernetes):</strong></p>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">SHELL // ENVIRONMENT VARIABLE</span>
+              <span class="terminal-lang-badge">bash</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-bash">export BAGUET_LICENSE_TOKEN="BGTL1.eyJleHAiOjE4MD...&lt;payload&gt;.signature"</code></pre>
+        </div>
+
+        <p><strong>Via Command Line (Local Persistence):</strong></p>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">CLI // DISK PERSISTENCE</span>
+              <span class="terminal-lang-badge">bash</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-bash">baguet license activate "BGTL1.eyJleHAiOjE4MD...&lt;payload&gt;.signature"</code></pre>
+        </div>
+
+        <p><strong>Via Python SDK:</strong></p>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // DIRECT INSTANTIATION</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">import os
+from baguet_sdk import core
+
+# Pass the BGTL1.&lt;payload&gt;.&lt;signature&gt; token (or None to operate on the Community tier)
+token = os.environ.get("BAGUET_LICENSE_TOKEN")
+engine = core.BaguetEngine(license_token=token)</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">8.2.1 Subscription Renewal, Grace Period, and Optional Synchronization</h3>
+        <ul>
+          <li><strong>Automatic Subscription Renewal:</strong> On monthly and annual plans (Pro and Growth), once payment is confirmed for each new billing cycle, a new <code>BGTL1</code> token is issued and sent to your purchase email, ready for activation via <strong>ACTIVATE CREDENTIAL</strong> in Hall 05 or <code>baguet license activate</code>.</li>
+          <li><strong><code>CHECK / RENEW CREDENTIAL</code> Button &amp; <code>baguet license renew</code> (Zero Config):</strong> Daily execution of Baguet is 100% offline with zero background calls. Whenever you want to fetch the latest paid renewal without pasting a token from email, click <strong>CHECK / RENEW CREDENTIAL</strong> in Hall 05 or run <code>baguet license renew</code> while online — Baguet automatically queries the official billing endpoint on demand, applies the renewed <code>BGTL1</code> credential, and falls back gracefully if offline.</li>
+          <li><strong>Grace Period:</strong> If the credential expires before the new token is applied, paid plans enter a tolerance window (<strong>7 days</strong> for Pro, <strong>15 days</strong> for Growth, and <strong>90 days</strong> for Enterprise). During this interval, the Passport in Hall 05 highlights the warning in red and features continue operating normally. Once the grace window ends, paid features are suspended, while file reading and decompression remain free and unlimited forever.</li>
+          <li><strong>Optional use of <code>BAGUET_LICENSE_REFRESH_URL</code> (Enterprise &amp; CI/CD Only):</strong> Standard users do not need to set any environment variable. <code>BAGUET_LICENSE_REFRESH_URL</code> is empty by default (preserving 100% offline/air-gapped operation) and exists strictly for Enterprise teams running an internal license server or headless CI/CD containers wanting unattended background refresh checks within 7 days of expiration.</li>
+        </ul>
+
+        <h3 class="subsection-heading">8.3 Environment Variables and Operational Hardening</h3>
+        <p>The BAGUET ecosystem supports an audited set of environment variables for container orchestration, high-criticality clusters, and vulnerability mitigation in third-party native dependencies:</p>
+
+        <div class="table-responsive-frame">
+          <table class="swiss-table">
+            <thead>
+              <tr>
+                <th>Environment Variable</th>
+                <th>Values / Type</th>
+                <th>Purpose and Operational Behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono td-highlight">BAGUET_LICENSE_TOKEN</td>
+                <td class="mono">String (BGTL1)</td>
+                <td>Ed25519 cryptographic token for offline activation of Pro, Growth, or Enterprise licenses in environments without persistent disk (Docker / Kubernetes / CI).</td>
+              </tr>
+              <tr>
+                <td class="mono td-highlight">BAGUET_REQUIRE_PATCHED_BROTLI</td>
+                <td class="mono">"1" / "0"</td>
+                <td>Defensive mitigation against <strong>CVE-2026-111497 (Brotli HTTP2Shell / Broccoli2Shell)</strong>. When set to <code class="mono">"1"</code>, the engine requires C library <code class="mono">brotli &gt;= 1.2.1</code> to unwrap pre-compressed streams in <code class="mono">_unwrap_precompressed_stream</code>; older versions are safely handled as <code class="mono">raw</code> without feeding the vulnerable C decompressor.</td>
+              </tr>
+              <tr>
+                <td class="mono">BAGUET_DISABLE_BROTLI_PROBE</td>
+                <td class="mono">"1" / "0"</td>
+                <td>Completely disables any attempt to probe or decompress Brotli streams, immediately returning raw data as <code class="mono">raw</code>.</td>
+              </tr>
+              <tr>
+                <td class="mono">BAGUET_HOME</td>
+                <td class="mono">Path (Directory)</td>
+                <td>Sets the base directory for storing local licenses, node leases, and preferences (default: <code class="mono">~/.baguet</code>).</td>
+              </tr>
+              <tr>
+                <td class="mono">BAGUET_LANG</td>
+                <td class="mono">"en" | "pt" | ...</td>
+                <td>Overrides automatic OS language detection for the CLI and Studio (7 languages supported).</td>
+              </tr>
+              <tr>
+                <td class="mono">BAGUET_NODE_ID</td>
+                <td class="mono">String</td>
+                <td>Explicit node identifier for tracking and release in concurrent Floating Node Lease management.</td>
+              </tr>
+              <tr>
+                <td class="mono">BAGUET_LICENSE_DIR</td>
+                <td class="mono">Path (Directory)</td>
+                <td>Dedicated alternate directory for storing the local license file (<code>license.key</code>) without altering other data in <code>BAGUET_HOME</code>.</td>
+              </tr>
+              <tr>
+                <td class="mono">BAGUET_LICENSE_REFRESH_URL</td>
+                <td class="mono">HTTPS URL</td>
+                <td>Optional environment variable solely for Enterprise internal license servers or headless CI/CD unattended auto-refresh near expiration (empty by default for 100% offline operation; standard users renew on demand via <code>CHECK / RENEW CREDENTIAL</code> or <code>baguet license renew</code> without configuration).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subsection-heading">8.4 Offline Cryptographic Integrity &amp; Official Keys</h3>
+        <p>Enterprise and air-gapped operators can independently audit the authenticity and binary integrity of their local BAGUET 1.0 runtime against the official Soilore technical keys below — with zero internet access or telemetry required.</p>
+
+        <div class="table-responsive-frame">
+          <table class="swiss-table">
+            <thead>
+              <tr>
+                <th>Cryptographic Identifier</th>
+                <th>Algorithm / Standard</th>
+                <th>Official BAGUET 1.0 Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono td-highlight">Official Native Engine Hash</td>
+                <td class="mono">SHA-256 (FIPS 180-4)</td>
+                <td class="mono" style="word-break:break-all;">b62bfca70fa24d1b12cdc326fbc73353f521f6ef5ec3a78d0025cb066f00354b</td>
+              </tr>
+              <tr>
+                <td class="mono td-highlight">Registration &amp; Release Public Key</td>
+                <td class="mono">Ed25519 (RFC 8032)<br><span style="font-size:10px; color:var(--ink-muted);">Key ID: ed25519-soilore-official-2026</span></td>
+                <td class="mono" style="word-break:break-all;">23b11828301daf36688ba58ac1e863108cecde14aa4b8751432448548155f537</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="lab-plate lab-plate-note">
+          <div class="lab-plate-header">
+            <span class="lab-plate-tag">ZERO-TRUST VERIFICATION // OFFLINE AUDIT</span>
+            <span>NO NETWORK CALLS REQUIRED</span>
+          </div>
+          <div class="lab-plate-content">
+            <strong>100% Air-Gapped Auditability:</strong> Comparing the SHA-256 digest of your installed native binary and validating release/license artifacts against the Ed25519 public key (<code class="mono">ed25519-soilore-official-2026</code>) confirms zero tampering across local workstations, CI/CD runners, and isolated production clusters.
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           SECTION 9: UPDATES, MAINTENANCE, AND UNINSTALLATION
+           ====================================================================== -->
+      <section class="doc-section" id="atualizacao">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[SOFTWARE LIFECYCLE]</div>
+            <h2 class="section-heading">9. Updates, Maintenance, and Uninstallation</h2>
+          </div>
+          <div class="section-acc-num">SEC.CAT-09</div>
+        </div>
+
+        <h3 class="subsection-heading">9.1 Update Workflow (Online and Offline)</h3>
+        <ol class="catalog-list">
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[01]</span>
+            <div><strong>Check for New Release in Studio:</strong> Click <strong>SETTINGS / TOOLS &rarr; CHECK FOR UPDATES</strong> (requires active internet). If operating on an air-gapped network, use the <strong>VERIFY OFFLINE UPDATE</strong> button or <code>baguet verify-update file.bgtupd</code> to validate the package's Ed25519 signature before installing.</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[02]</span>
+            <div>Back up your license and preferences in <code>~/.baguet/</code> preventatively before updating.</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[03]</span>
+            <div>
+              Update via the CLI (which verifies the signed official manifest first), or directly via Pip, Conda, or the Desktop installer:
+              <div class="terminal-chassis" style="margin: 12px 0 6px;">
+                <pre class="code-block"><code class="language-bash">baguet update --check
+baguet update
+# or manually via pip / Conda:
+pip install --upgrade baguet
+conda update -c soilore baguet</code></pre>
+              </div>
+            </div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[04]</span>
+            <div>
+              Run the deterministic self-test suite (or in Studio via <strong>RUN SELF-TEST SUITE</strong>):
+              <div class="terminal-chassis" style="margin: 12px 0 6px;">
+                <pre class="code-block"><code class="language-bash">baguet self-test</code></pre>
+              </div>
+            </div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[05]</span>
+            <div>Restart Studio and run a quick sample compression and restoration cycle to validate the new binary in production.</div>
+          </li>
+        </ol>
+
+        <h3 class="subsection-heading">9.2 Session Shutdown and Complete Uninstallation</h3>
+        <ul>
+          <li><strong>Stop only the current server in Studio:</strong> Under <strong>SETTINGS / TOOLS &rarr; DANGER ZONE</strong>, click <strong>STOP ACTIVE STUDIO SESSION</strong> to shut down the local server and close the app while keeping licenses and files intact.</li>
+          <li><strong>Complete uninstallation via Studio:</strong> Under <strong>SETTINGS / TOOLS &rarr; DANGER ZONE</strong>, click <strong>UNINSTALL BAGUET COMPLETELY</strong> and type <code>DELETE</code> exactly in the confirmation dialog. The wizard removes the package, the desktop application (<code>Baguet.app</code>), context menu integrations, and the <code>~/.baguet/</code> folder, then closes Studio.</li>
+          <li><strong>Alternative terminal removal:</strong> If using only the Python environment installation, run <code>pip uninstall baguet</code> in the corresponding virtual environment.</li>
+        </ul>
+      </section>
+
+      <!-- ======================================================================
+           SECTION 10: TROUBLESHOOTING & FAQ
+           ====================================================================== -->
+      <section class="doc-section" id="troubleshooting">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[TECHNICAL DIAGNOSTICS]</div>
+            <h2 class="section-heading">10. Troubleshooting &amp; FAQ</h2>
+          </div>
+          <div class="section-acc-num">SEC.CAT-10</div>
+        </div>
+
+        <h3 class="subsection-heading">Error Diagnostics and Resolution Table</h3>
+        <div class="table-responsive-frame">
+          <table class="swiss-table">
+            <thead>
+              <tr>
+                <th>Symptom / Error</th>
+                <th>Probable Cause</th>
+                <th>Resolution Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">ImportError: cannot import name 'baguet_sdk'</td>
+                <td>Incorrect Python environment or missing package</td>
+                <td>Activate the correct virtual environment (<code>source .venv/bin/activate</code>); verify installation with <code>python -m pip show baguet</code>.</td>
+              </tr>
+              <tr>
+                <td class="mono">Missing native Rust core error</td>
+                <td>Package lacks a compiled native library for this architecture</td>
+                <td>Install the official release for your system (<code>x86_64</code> or <code>arm64</code>). Do not copy dynamic libraries (<code>.so</code>/<code>.dylib</code>/<code>.dll</code>) across different operating systems.</td>
+              </tr>
+              <tr>
+                <td class="mono td-highlight">BaguetIntegrityError: Integrity violation detected</td>
+                <td>Truncated file, disk corruption (<em>bit-rot</em>), or mismatched SHA-256 hash</td>
+                <td>The engine operates in <em>fail-closed</em> mode. Check file size, verify backups, and inspect the header by running <code>baguet info &lt;file&gt;</code>.</td>
+              </tr>
+              <tr>
+                <td class="mono td-highlight">BaguetSecurityError: Decompression bomb blocked</td>
+                <td>Output exceeds the in-memory safety ceiling (<code>MAX_DECOMPRESSED_BYTES</code>, default 64 MB)</td>
+                <td>For large files, use the parallel streaming engine (<code>baguet stream-compress</code>) or instantiate the engine with a higher ceiling: <code>BaguetEngine(max_decompressed_bytes=1024*1024*1024)</code>.</td>
+              </tr>
+              <tr>
+                <td class="mono td-highlight">BaguetSecurityError: Packet marked as keyed requires BGT-AE key</td>
+                <td>File was written with authenticated encryption (<code>AES-256-SIV</code>) and the symmetric key was not supplied</td>
+                <td>Provide the matching key: <code>baguet decompress file.bgt restored.bin --key "your-key"</code> or in the SDK: <code>BaguetEngine(license_key=b"your-key")</code>.</td>
+              </tr>
+              <tr>
+                <td class="mono td-highlight">BaguetSecurityError: Invalid or expired BGTL1 token</td>
+                <td>Invalid token signature, untrusted key, or expired past the grace period</td>
+                <td>Verify that your system clock is accurate and request credential renewal; during the grace period, the engine continues operating normally.</td>
+              </tr>
+              <tr>
+                <td class="mono">BaguetPriorMismatchError: Incompatible prior</td>
+                <td>File was compressed with a specific domain dictionary that was not provided during restoration</td>
+                <td>Supply the original <code>.bgtpr</code> file used during compression: <code>baguet decompress file.bgt output.bin --prior domain.bgtpr</code>.</td>
+              </tr>
+              <tr>
+                <td class="mono">Address already in use when starting Studio</td>
+                <td>Local port 8765 is already in use by another instance</td>
+                <td>Specify an alternate port: <code>baguet studio --port 9000</code>.</td>
+              </tr>
+              <tr>
+                <td class="mono">Studio disconnected or opened via <code>file://</code></td>
+                <td>Page was opened as a static file (<code>file://</code>) instead of launching the local server</td>
+                <td>Launch through the <strong>Baguet.app</strong> desktop application or the <code>baguet studio</code> command and navigate to <code>http://127.0.0.1:8765/</code> in your browser.</td>
+              </tr>
+              <tr>
+                <td class="mono td-highlight">CVE-2026-111497 / Brotli HTTP2Shell</td>
+                <td>Malformed stream triggering invalid block switch or buffer loop in outdated libbrotli (&lt; 1.2.1)</td>
+                <td>BAGUET includes a multi-block guard with a 64 KiB cap and anti-stall lock that safely aborts to <code class="mono">raw</code>. To block vulnerable libraries, set <code class="mono">export BAGUET_REQUIRE_PATCHED_BROTLI=1</code> or disable probing with <code class="mono">export BAGUET_DISABLE_BROTLI_PROBE=1</code>.</td>
+              </tr>
+              <tr>
+                <td class="mono td-highlight">BaguetSecurityError: Host is not an allowed loopback authority</td>
+                <td>Access to local Studio via DNS rebinding or external Host header</td>
+                <td>The Studio HTTP server blocks requests with non-local Host headers (Host Socket Guard). Access exclusively via <code class="mono">http://127.0.0.1:8765/</code> or <code class="mono">http://localhost:8765/</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subsection-heading">Frequently Asked Questions (FAQ)</h3>
+
+        <div class="lab-plate lab-plate-note">
+          <div class="lab-plate-header">
+            <span class="lab-plate-tag">FAQ // QUESTION 01</span>
+            <span>DATA ACCESS &amp; CANCELLATION</span>
+          </div>
+          <div class="lab-plate-content">
+            <strong>Q: Can files compressed with BAGUET become inaccessible if our company cancels its subscription?</strong><br>
+            <strong>A:</strong> No. All reading, universal decompression (<code>.bgt</code>), container reversal (<code>.bgtu</code>), and memory-mapping (<code>mmap</code>) routines are perpetually guaranteed free of charge under Grant I of the Baguet EULA v1.0. You have a technical guarantee to access and decompress your data forever at no additional cost.
+          </div>
+        </div>
+
+        <div class="lab-plate lab-plate-note">
+          <div class="lab-plate-header">
+            <span class="lab-plate-tag">FAQ // QUESTION 02</span>
+            <span>AI MODEL INTEGRITY</span>
+          </div>
+          <div class="lab-plate-content">
+            <strong>Q: Does BAGUET alter AI model weights at any decimal place?</strong><br>
+            <strong>A:</strong> No. BAGUET operates with <strong>100% bit-exact</strong> reconstruction. Restored tensors return strictly the exact same original IEEE 754 bits, automatically validated by SHA-256 signature.
+          </div>
+        </div>
+
+        <div class="lab-plate lab-plate-note">
+          <div class="lab-plate-header">
+            <span class="lab-plate-tag">FAQ // QUESTION 03</span>
+            <span>CONFIDENTIALITY &amp; REGULATORY COMPLIANCE</span>
+          </div>
+          <div class="lab-plate-content">
+            <strong>Q: Is it safe to use BAGUET with confidential or regulated data (LGPD, GDPR, HIPAA)?</strong><br>
+            <strong>A:</strong> Yes. BAGUET runs 100% locally on your company's hardware, with no outbound internet calls and zero telemetry. To protect against leaks at rest, the engine offers <strong><code>BGT-AE</code> (AES-256-SIV — RFC 5297)</strong> shielding with <code>HKDF-SHA256</code> key derivation.
+          </div>
+        </div>
+
+        <div class="lab-plate lab-plate-note">
+          <div class="lab-plate-header">
+            <span class="lab-plate-tag">FAQ // QUESTION 04</span>
+            <span>MATHEMATICAL COMPRESSION LIMITS</span>
+          </div>
+          <div class="lab-plate-content">
+            <strong>Q: Does BAGUET always reduce the size of every file?</strong><br>
+            <strong>A:</strong> No. No mathematically viable lossless compression algorithm can shrink every arbitrary byte sequence (by the Pigeonhole Principle). For already-compressed or completely random data, the output may retain its original size with a minimal header overhead.
+          </div>
+        </div>
+
+        <div class="lab-plate lab-plate-note">
+          <div class="lab-plate-header">
+            <span class="lab-plate-tag">FAQ // QUESTION 05</span>
+            <span>SUBSCRIPTION EXPIRATION &amp; GRACE PERIOD</span>
+          </div>
+          <div class="lab-plate-content">
+            <strong>Q: What happens when a production license expires?</strong><br>
+            <strong>A:</strong> The engine activates the cryptographically embedded grace period in the token (7 days for Pro, 15 days for Growth, and 90 days for Enterprise), keeping all operations active while logging warnings. Even after the grace period ends, all reading and decompression routines remain free and unlimited.
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ======================================================================
+           SECTION 11: QUICK GLOSSARY
+           ====================================================================== -->
+      <section class="doc-section" id="glossario">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[TECHNICAL TERMINOLOGY]</div>
+            <h2 class="section-heading">11. Quick Glossary</h2>
+          </div>
+          <div class="section-acc-num">SEC.CAT-11</div>
+        </div>
+
+        <ul class="catalog-list">
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[GL-01]</span>
+            <div><strong>Lossless:</strong> Reconstruction that strictly reproduces the exact original bit and byte sequence, validated by SHA-256 integrity verification.</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[GL-02]</span>
+            <div><strong>Compute-on-Compressed-Data:</strong> Execution of mathematical operations (vector search, attention, and linear algebra) directly on data in its compressed format without prior decompression.</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[GL-03]</span>
+            <div><strong>KV Cache:</strong> Key and value tensors accumulated during sequential inference of large language models (LLMs).</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[GL-04]</span>
+            <div><strong>Sketch Pruning:</strong> Selective filtering of vector blocks directly over compressed data, discarding irrelevant candidates without dense decompression.</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[GL-05]</span>
+            <div><strong>Virtual Slab Pool:</strong> Single-file vault organizing multiple logical records or files with <em>O(1)</em> retrieval and validation.</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[GL-06]</span>
+            <div><strong>Domain Prior:</strong> Contextual statistical matrix trained on real data samples to optimize entropy on repetitive streams.</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[GL-07]</span>
+            <div><strong>BGT-AE:</strong> Deterministic authenticated encryption layer based on AES-256-SIV (RFC 5297) with HKDF-SHA256 key derivation (RFC 5869).</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[GL-08]</span>
+            <div><strong>Loopback:</strong> Local network address strictly restricted to the host machine itself (<code>127.0.0.1</code>), preventing unauthorized external connections.</div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ======================================================================
+           ANNEX A — INVENTORY OF DOCUMENTED PYTHON INTERFACE
+           ====================================================================== -->
+      <section class="doc-section" id="anexo-a">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[SYMBOL CATALOG]</div>
+            <h2 class="section-heading">Annex A — Inventory of Documented Python Interface</h2>
+          </div>
+          <div class="section-acc-num">ANX.CAT-A</div>
+        </div>
+
+        <h3 class="subsection-heading">Namespace <code>baguet_sdk.core</code></h3>
+        <ul class="catalog-list">
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[CLS]</span>
+            <div><strong>Classes and Engines:</strong> <code>BaguetEngine</code>, <code>BaguetPriorDictionary</code>, <code>BaguetPriorTrainer</code>, <code>BaguetVirtualSlabPool</code>, <code>BaguetStreamEngine</code>.</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[EXC]</span>
+            <div><strong>Exceptions:</strong> <code>BaguetError</code>, <code>BaguetSecurityError</code>, <code>BaguetIntegrityError</code>, <code>BaguetContingencyWarning</code>, <code>BaguetPriorMismatchError</code>, <code>BaguetNotFoundError</code>.</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[OPS]</span>
+            <div><strong>Operations:</strong> <code>compress_bytes</code>, <code>decompress_bytes</code>, <code>inspect_file_info</code>.</div>
+          </li>
+        </ul>
+
+        <h3 class="subsection-heading">Namespace <code>baguet_sdk.ai</code></h3>
+        <ul class="catalog-list">
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[AI]</span>
+            <div>
+              <strong>Tensor and AI Kernels:</strong> <code>compress_kv_cache</code>, <code>decompress_kv_cache</code>, <code>BaguetKVCacheOffloader</code>, <code>compressed_kv_attention_forward</code>, <code>compressed_kv_attention_fp16</code>, <code>compressed_linear_forward</code>, <code>compressed_linear_forward_bf16</code>, <code>compressed_linear_forward_fp32</code>, <code>compress_embeddings</code>, <code>decompress_embeddings</code>, <code>search_compressed_embeddings_topk</code>, <code>build_embedding_sketch_index</code>, <code>query_compressed_embeddings_topk</code>, <code>compress_tensor_progressive</code>, <code>decompress_tensor_progressive</code>, <code>compress_safetensors_dict</code>, <code>decompress_safetensors_dict</code>, <code>compress_safetensors_delta</code>, <code>decompress_safetensors_delta</code>, <code>open_mmap_safetensors</code>, <code>decompress_safetensors_tensor_mmap</code>, <code>extract_surprisal_ranks</code>, <code>reconstruct_from_ranks</code>, <code>BaguetCompressedLinear</code>.
+            </div>
+          </li>
+        </ul>
+
+        <h3 class="subsection-heading">Namespace <code>baguet_sdk.media</code></h3>
+        <ul class="catalog-list">
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[MED]</span>
+            <div>
+              <strong>Multimedia Codecs and Transcoding:</strong> <code>compress_image_rgb</code>, <code>decompress_image_rgb</code>, <code>compress_audio_pcm16</code>, <code>decompress_audio_pcm16</code>, <code>compress_video_3d</code>, <code>decompress_video_3d</code>, <code>transcode_compressed</code>, <code>untranscode_compressed</code>.
+            </div>
+          </li>
+        </ul>
+
+        <h3 class="subsection-heading">Namespace <code>baguet_sdk.license</code></h3>
+        <ul class="catalog-list">
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[LIC]</span>
+            <div><strong>Licensing and Verification:</strong> <code>BaguetLicenseManager</code>, <code>BaguetCryptographicReceipt</code>, <code>BaguetUpdateManager</code>.</div>
+          </li>
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[METH]</span>
+            <div><strong>Core Methods:</strong> <code>verify_license_token</code>, <code>save_local_license</code>, <code>load_local_license</code>, <code>refresh_license_token_if_needed</code>, <code>verify_receipt</code>, <code>verify_update_manifest</code>.</div>
+          </li>
+        </ul>
+
+        <h3 class="subsection-heading">Namespace <code>baguet_sdk.studio</code></h3>
+        <ul class="catalog-list">
+          <li class="catalog-list-item">
+            <span class="catalog-item-bullet">[STU]</span>
+            <div><strong>Local Interface and Utilities:</strong> <code>BaguetLocalDashboard</code>, <code>install_desktop_integration</code>, <code>audit_roi</code>, <code>generate_audit_receipt</code>.</div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ======================================================================
+           ANNEX B — ADVANCED ENGINE OPERATIONS (BAGUETENGINE)
+           ====================================================================== -->
+      <section class="doc-section" id="anexo-b">
+        <div class="section-plate-header">
+          <div>
+            <div class="section-tag">[ADVANCED SNIPPETS]</div>
+            <h2 class="section-heading">Annex B — Advanced Engine Operations (<code>BaguetEngine</code>)</h2>
+          </div>
+          <div class="section-acc-num">ANX.CAT-B</div>
+        </div>
+
+        <h3 class="subsection-heading">Model Weights and PyTorch Tensors</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // MODEL WEIGHTS &amp; TORCH TENSORS</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">import numpy as np
+from baguet_sdk import core
+
+engine = core.BaguetEngine()
+weights = {
+    "layer.weight": np.arange(16, dtype=np.float16).reshape(4, 4),
+    "layer.bias": np.zeros((4,), dtype=np.float32),
+}
+model_packet, bits = engine.compress_model_weights(weights)
+restored_weights = engine.decompress_model_weights(model_packet)
+assert np.array_equal(restored_weights["layer.weight"], weights["layer.weight"])
+
+tensor = np.arange(32, dtype=np.float16).reshape(2, 4, 4)
+tensor_packet, tensor_bits = engine.compress_torch_tensor(tensor)
+restored_value = engine.decompress_torch_tensor(tensor_packet)
+restored_tensor = restored_value.detach().cpu().numpy() if hasattr(restored_value, "detach") else restored_value
+assert np.array_equal(restored_tensor, tensor)</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">Indexed Catalog and Single-Tensor Access</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // INDEXED SAFETENSORS</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">import numpy as np
+from baguet_sdk import core
+
+engine = core.BaguetEngine()
+tensors = {"layer.weight": np.ones((4, 4), dtype=np.float16)}
+packet, bits = engine.compress_safetensors_indexed(tensors)
+manifest = engine.inspect_safetensors_manifest(packet)
+single_tensor = engine.decompress_safetensors_tensor(packet, "layer.weight")
+assert np.array_equal(single_tensor, tensors["layer.weight"])</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">Progressive Base, Surprisal Ranks, and Entropy</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // PROGRESSIVE &amp; SHANNON ENTROPY</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">import numpy as np
+from baguet_sdk import core
+
+engine = core.BaguetEngine()
+tensor = np.ones((8, 8), dtype=np.float32)
+progressive_packet, metadata = engine.compress_tensor_progressive(tensor)
+base_packet = engine.extract_progressive_base_stream(progressive_packet)
+preview = engine.decompress_tensor_progressive(base_packet, full_precision=False)
+
+entropy = engine.shannon_entropy(b"telemetry sample")
+assert entropy > 0.0</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">Local License and Optional Synchronization</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // CREDENTIAL MANAGEMENT</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">import os
+from baguet_sdk import license
+
+token = os.environ.get("BAGUET_LICENSE_TOKEN")
+if token:
+    license.BaguetLicenseManager.save_local_license(token)
+    stored = license.BaguetLicenseManager.load_local_license()
+    verified = license.BaguetLicenseManager.verify_license_token(stored)
+    # Synchronize one-time renewal only if BAGUET_LICENSE_REFRESH_URL is configured
+    renewed = license.BaguetLicenseManager.refresh_license_token_if_needed(stored)</code></pre>
+        </div>
+
+        <h3 class="subsection-heading">Studio Server and Dashboard via Python</h3>
+        <div class="terminal-chassis">
+          <div class="terminal-bezel">
+            <div class="terminal-bezel-left">
+              <span class="terminal-indicator"></span>
+              <span class="terminal-bezel-tag">PYTHON // LAUNCHING STUDIO VIA SDK</span>
+              <span class="terminal-lang-badge">python</span>
+            </div>
+            <button class="terminal-copy-btn" onclick="copySnippet(this)">[ ⌘C COPY ]</button>
+          </div>
+          <pre class="code-block"><code class="language-python">from baguet_sdk import core, studio
+
+engine = core.BaguetEngine()
+dashboard = studio.BaguetLocalDashboard(engine=engine)
+server = dashboard.make_server(host="127.0.0.1", port=8765)
+server.server_close()</code></pre>
+        </div>
+      </section>
+
+      <!-- MONUMENTAL FINAL FOOTER -->
+      <footer style="margin-top: 100px; padding-top: 32px; border-top: 2px solid var(--ink-primary); font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div>
+          <strong>BAGUET 1.0</strong> // SOILORE TECH &amp; ECOSYSTEM CONTRIBUTORS
+        </div>
+        <div>
+          C-ABI: RUST-SIMD (AVX2/NEON)
+        </div>
+        <div>
+          LICENSING: <span class="swiss-red">BAGUET EULA v1.0</span>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- BACK TO TOP BUTTON -->
+  <button class="back-to-top-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+    <span>[ ↑ TOP ]</span>
+  </button>
+
+  <!-- NOTIFICATION TOAST -->
+  <div id="toast" class="toast-indicator">CODE COPIED [OK]</div>
+
+  <!-- INTERACTIVITY, COPY & FILTER SCRIPT (100% VANILLA OFFLINE) -->
+  <script>
+    // 1. Snippet copy function with button and toast feedback
+    function copySnippet(button) {
+      const chassis = button.closest('.terminal-chassis');
+      if (!chassis) return;
+      const codeEl = chassis.querySelector('code');
+      if (!codeEl) return;
+
+      const text = codeEl.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const originalText = button.innerText;
+        button.innerText = '[ COPIED! ]';
+        button.style.background = '#D92B2B';
+        button.style.borderColor = '#D92B2B';
+
+        showToast('SNIPPET COPIED SUCCESSFULLY [OK]');
+
+        setTimeout(() => {
+          button.innerText = originalText;
+          button.style.background = '';
+          button.style.borderColor = '';
+        }, 2000);
+      }).catch(err => {
+        console.error('Failed to copy:', err);
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.innerText = msg;
+      toast.style.display = 'block';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 2400);
+    }
+
+    // 2. Real-time sidebar index filter
+    function filterSidebarIndex() {
+      const input = document.getElementById('sidebar-filter-input');
+      const filter = input.value.toUpperCase();
+      const list = document.getElementById('sidebar-nav-list');
+      const items = list.getElementsByTagName('li');
+
+      for (let i = 0; i < items.length; i++) {
+        const link = items[i].getElementsByTagName('a')[0];
+        if (link) {
+          const txtValue = link.textContent || link.innerText;
+          if (txtValue.toUpperCase().indexOf(filter) > -1) {
+            items[i].style.display = '';
+          } else {
+            items[i].style.display = 'none';
+          }
+        }
+      }
+    }
+
+    // 3. ScrollSpy to highlight active section in menu
+    window.addEventListener('scroll', () => {
+      const sections = document.querySelectorAll('section.doc-section, article.catalog-monumental-card');
+      const navLinks = document.querySelectorAll('.sidebar-nav .nav-link');
+      let currentId = '';
+
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop - 120;
+        if (window.pageYOffset >= sectionTop) {
+          currentId = section.getAttribute('id');
+        }
+      });
+
+      if (currentId) {
+        navLinks.forEach(link => {
+          link.classList.remove('active');
+          if (link.getAttribute('href') === '#' + currentId) {
+            link.classList.add('active');
+          }
+        });
+      }
+    });
+
+    // 4. Lightweight non-invasive load-time syntax highlighting tokenizer
+    document.addEventListener('DOMContentLoaded', () => {
+      const codeBlocks = document.querySelectorAll('code.language-python');
+      const pythonKeywords = /\b(def|class|import|from|return|assert|print|if|else|elif|for|in|while|try|except|with|as|and|or|not|None|True|False|is|lambda)\b/g;
+      
+      codeBlocks.forEach(block => {
+        let html = block.innerHTML;
+        // Avoid re-tokenizing if spans are already present
+        if (html.includes('tok-')) return;
+
+        // Comments
+        html = html.replace(/(#.*$)/gm, '<span class="tok-cm">$1</span>');
+        // Double and single quoted strings
+        html = html.replace(/(b?".*?"|'.*?')/g, '<span class="tok-str">$1</span>');
+        // Numbers
+        html = html.replace(/\b(\d+(\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
+        // Keywords
+        html = html.replace(pythonKeywords, '<span class="tok-kw">$1</span>');
+
+        block.innerHTML = html;
+      });
+    });
+  </script>
+</body>
+</html>
